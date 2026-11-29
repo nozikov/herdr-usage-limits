@@ -51,12 +51,19 @@ test("api-key reply → unavailable 'No subscription limits', no windows", () =>
   assert.deepEqual(r.windows, []);
 });
 
-test("legacy reply → 5h 12 and wk 34 from utilization", () => {
+test("legacy reply → 5h 12, wk 34 and Fable 3 from utilization", () => {
   const r = claude.parse(read("claude-get-usage.legacy.json"), NOW);
-  assert.deepEqual(r.windows.map((w) => [w.id, w.short, w.percent, w.durationSec]), [
-    ["session", "5h", 12, 18000],
-    ["weekly_all", "wk", 34, 604800],
+  assert.deepEqual(r.windows.map((w) => [w.id, w.short, w.long, w.percent, w.durationSec]), [
+    ["session", "5h", "5-hour", 12, 18000],
+    ["weekly_all", "wk", "Weekly", 34, 604800],
+    ["weekly_scoped:Fable", "Fable", "Weekly · Fable", 3, 604800],
   ]);
+  assert.equal(r.windows[2].resetsAt, Math.floor(Date.parse("2026-11-06T13:59:59.644236+00:00") / 1000));
+});
+
+test("legacy model_scoped without a name or utilization is skipped", () => {
+  const r = claude.parse(claudeReply({ model_scoped: [{ display_name: null, utilization: 5 }, { display_name: "Fable", utilization: null }] }), NOW);
+  assert.equal(r.status, "unavailable");
 });
 
 test("garbage text → status error", () => {

@@ -153714,6 +153714,224 @@
                  ]
                 }
                ]
+              },
+              {
+               "kind": "v_flex",
+               "args": [],
+               "style": [
+                [
+                 "gap",
+                 3
+                ]
+               ],
+               "children": [
+                {
+                 "kind": "h_flex",
+                 "args": [],
+                 "style": [
+                  [
+                   "gap",
+                   8
+                  ],
+                  [
+                   "id",
+                   "ul-row-claude-work-weekly_scoped:Fable"
+                  ],
+                  [
+                   "items_center"
+                  ],
+                  [
+                   "tooltip",
+                   "Tick: 68% of the time has passed.\nYou've used 3%, so you have room to spare."
+                  ]
+                 ],
+                 "children": [
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "flex_1"
+                    ],
+                    [
+                     "min_w",
+                     0
+                    ],
+                    [
+                     "text_color",
+                     "theme.muted"
+                    ],
+                    [
+                     "truncate"
+                    ]
+                   ],
+                   "children": [
+                    "Weekly · Fable"
+                   ]
+                  },
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "bg",
+                     "theme.border"
+                    ],
+                    [
+                     "flex_none"
+                    ],
+                    [
+                     "h",
+                     4
+                    ],
+                    [
+                     "relative"
+                    ],
+                    [
+                     "rounded",
+                     2
+                    ],
+                    [
+                     "w",
+                     110
+                    ]
+                   ],
+                   "children": [
+                    {
+                     "kind": "div",
+                     "args": [],
+                     "style": [
+                      [
+                       "absolute"
+                      ],
+                      [
+                       "bg",
+                       "theme.working"
+                      ],
+                      [
+                       "h",
+                       4
+                      ],
+                      [
+                       "left",
+                       0
+                      ],
+                      [
+                       "rounded",
+                       2
+                      ],
+                      [
+                       "top",
+                       0
+                      ],
+                      [
+                       "w",
+                       3
+                      ]
+                     ],
+                     "children": []
+                    },
+                    {
+                     "kind": "div",
+                     "args": [],
+                     "style": [
+                      [
+                       "absolute"
+                      ],
+                      [
+                       "bg",
+                       "theme.foreground"
+                      ],
+                      [
+                       "h",
+                       8
+                      ],
+                      [
+                       "left",
+                       75
+                      ],
+                      [
+                       "opacity",
+                       0.75
+                      ],
+                      [
+                       "top",
+                       -2
+                      ],
+                      [
+                       "w",
+                       1
+                      ]
+                     ],
+                     "children": []
+                    }
+                   ]
+                  },
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "flex"
+                    ],
+                    [
+                     "flex_none"
+                    ],
+                    [
+                     "justify_end"
+                    ],
+                    [
+                     "text_color",
+                     "theme.working"
+                    ],
+                    [
+                     "w",
+                     36
+                    ],
+                    [
+                     "whitespace_nowrap"
+                    ]
+                   ],
+                   "children": [
+                    "3%"
+                   ]
+                  },
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "flex"
+                    ],
+                    [
+                     "flex_none"
+                    ],
+                    [
+                     "justify_end"
+                    ],
+                    [
+                     "text_color",
+                     "theme.dim"
+                    ],
+                    [
+                     "text_size",
+                     11
+                    ],
+                    [
+                     "w",
+                     48
+                    ],
+                    [
+                     "whitespace_nowrap"
+                    ]
+                   ],
+                   "children": [
+                    "2d 5h"
+                   ]
+                  }
+                 ]
+                }
+               ]
               }
              ]
             }
@@ -156610,6 +156828,155 @@
                ]
               }
              ]
+            },
+            {
+             "kind": "h_flex",
+             "args": [],
+             "style": [
+              [
+               "flex_none"
+              ],
+              [
+               "gap",
+               5
+              ],
+              [
+               "items_center"
+              ]
+             ],
+             "children": [
+              {
+               "kind": "div",
+               "args": [],
+               "style": [
+                [
+                 "text_color",
+                 "theme.dim"
+                ],
+                [
+                 "text_size",
+                 10.5
+                ]
+               ],
+               "children": [
+                "Fable"
+               ]
+              },
+              {
+               "kind": "div",
+               "args": [],
+               "style": [
+                [
+                 "bg",
+                 "theme.border"
+                ],
+                [
+                 "flex_none"
+                ],
+                [
+                 "h",
+                 4
+                ],
+                [
+                 "relative"
+                ],
+                [
+                 "rounded",
+                 2
+                ],
+                [
+                 "w",
+                 30
+                ]
+               ],
+               "children": [
+                {
+                 "kind": "div",
+                 "args": [],
+                 "style": [
+                  [
+                   "absolute"
+                  ],
+                  [
+                   "bg",
+                   "theme.working"
+                  ],
+                  [
+                   "h",
+                   4
+                  ],
+                  [
+                   "left",
+                   0
+                  ],
+                  [
+                   "rounded",
+                   2
+                  ],
+                  [
+                   "top",
+                   0
+                  ],
+                  [
+                   "w",
+                   1
+                  ]
+                 ],
+                 "children": []
+                },
+                {
+                 "kind": "div",
+                 "args": [],
+                 "style": [
+                  [
+                   "absolute"
+                  ],
+                  [
+                   "bg",
+                   "theme.foreground"
+                  ],
+                  [
+                   "h",
+                   8
+                  ],
+                  [
+                   "left",
+                   20
+                  ],
+                  [
+                   "opacity",
+                   0.75
+                  ],
+                  [
+                   "top",
+                   -2
+                  ],
+                  [
+                   "w",
+                   1
+                  ]
+                 ],
+                 "children": []
+                }
+               ]
+              },
+              {
+               "kind": "div",
+               "args": [],
+               "style": [
+                [
+                 "text_color",
+                 "theme.working"
+                ],
+                [
+                 "whitespace_nowrap"
+                ]
+               ],
+               "children": [
+                "3%"
+               ]
+              }
+             ]
             }
            ]
           },
@@ -157628,6 +157995,14 @@
           "percent": 34,
           "resetsAt": 1793973600,
           "durationSec": 604800
+         },
+         {
+          "id": "weekly_scoped:Fable",
+          "short": "Fable",
+          "long": "Weekly · Fable",
+          "percent": 3,
+          "resetsAt": 1793973599,
+          "durationSec": 604800
          }
         ]
        },
@@ -157652,6 +158027,14 @@
           "long": "Weekly",
           "percent": 34,
           "resetsAt": 1793973600,
+          "durationSec": 604800
+         },
+         {
+          "id": "weekly_scoped:Fable",
+          "short": "Fable",
+          "long": "Weekly · Fable",
+          "percent": 3,
+          "resetsAt": 1793973599,
           "durationSec": 604800
          }
         ]
@@ -157755,6 +158138,14 @@
           "percent": 34,
           "resetsAt": 1793973600,
           "durationSec": 604800
+         },
+         {
+          "id": "weekly_scoped:Fable",
+          "short": "Fable",
+          "long": "Weekly · Fable",
+          "percent": 3,
+          "resetsAt": 1793973599,
+          "durationSec": 604800
          }
         ]
        },
@@ -157779,6 +158170,14 @@
           "long": "Weekly",
           "percent": 34,
           "resetsAt": 1793973600,
+          "durationSec": 604800
+         },
+         {
+          "id": "weekly_scoped:Fable",
+          "short": "Fable",
+          "long": "Weekly · Fable",
+          "percent": 3,
+          "resetsAt": 1793973599,
           "durationSec": 604800
          }
         ]
@@ -157935,6 +158334,14 @@
           "percent": 34,
           "resetsAt": 1793973600,
           "durationSec": 604800
+         },
+         {
+          "id": "weekly_scoped:Fable",
+          "short": "Fable",
+          "long": "Weekly · Fable",
+          "percent": 3,
+          "resetsAt": 1793973599,
+          "durationSec": 604800
          }
         ]
        },
@@ -157959,6 +158366,14 @@
           "long": "Weekly",
           "percent": 34,
           "resetsAt": 1793973600,
+          "durationSec": 604800
+         },
+         {
+          "id": "weekly_scoped:Fable",
+          "short": "Fable",
+          "long": "Weekly · Fable",
+          "percent": 3,
+          "resetsAt": 1793973599,
           "durationSec": 604800
          }
         ]
@@ -158120,6 +158535,14 @@
           "percent": 34,
           "resetsAt": 1793973600,
           "durationSec": 604800
+         },
+         {
+          "id": "weekly_scoped:Fable",
+          "short": "Fable",
+          "long": "Weekly · Fable",
+          "percent": 3,
+          "resetsAt": 1793973599,
+          "durationSec": 604800
          }
         ]
        },
@@ -158144,6 +158567,14 @@
           "long": "Weekly",
           "percent": 34,
           "resetsAt": 1793973600,
+          "durationSec": 604800
+         },
+         {
+          "id": "weekly_scoped:Fable",
+          "short": "Fable",
+          "long": "Weekly · Fable",
+          "percent": 3,
+          "resetsAt": 1793973599,
           "durationSec": 604800
          }
         ]
@@ -158332,6 +158763,14 @@
           "percent": 34,
           "resetsAt": 1793973600,
           "durationSec": 604800
+         },
+         {
+          "id": "weekly_scoped:Fable",
+          "short": "Fable",
+          "long": "Weekly · Fable",
+          "percent": 3,
+          "resetsAt": 1793973599,
+          "durationSec": 604800
          }
         ]
        },
@@ -158356,6 +158795,14 @@
           "long": "Weekly",
           "percent": 34,
           "resetsAt": 1793973600,
+          "durationSec": 604800
+         },
+         {
+          "id": "weekly_scoped:Fable",
+          "short": "Fable",
+          "long": "Weekly · Fable",
+          "percent": 3,
+          "resetsAt": 1793973599,
           "durationSec": 604800
          }
         ]
@@ -158613,6 +159060,14 @@
           "percent": 34,
           "resetsAt": 1793973600,
           "durationSec": 604800
+         },
+         {
+          "id": "weekly_scoped:Fable",
+          "short": "Fable",
+          "long": "Weekly · Fable",
+          "percent": 3,
+          "resetsAt": 1793973599,
+          "durationSec": 604800
          }
         ]
        },
@@ -158637,6 +159092,14 @@
           "long": "Weekly",
           "percent": 34,
           "resetsAt": 1793973600,
+          "durationSec": 604800
+         },
+         {
+          "id": "weekly_scoped:Fable",
+          "short": "Fable",
+          "long": "Weekly · Fable",
+          "percent": 3,
+          "resetsAt": 1793973599,
           "durationSec": 604800
          }
         ]
@@ -160665,6 +161128,224 @@
                    ],
                    "children": [
                     "2d 6h"
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "kind": "v_flex",
+               "args": [],
+               "style": [
+                [
+                 "gap",
+                 3
+                ]
+               ],
+               "children": [
+                {
+                 "kind": "h_flex",
+                 "args": [],
+                 "style": [
+                  [
+                   "gap",
+                   8
+                  ],
+                  [
+                   "id",
+                   "ul-row-claude-work-weekly_scoped:Fable"
+                  ],
+                  [
+                   "items_center"
+                  ],
+                  [
+                   "tooltip",
+                   "Tick: 68% of the time has passed.\nYou've used 3%, so you have room to spare."
+                  ]
+                 ],
+                 "children": [
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "flex_1"
+                    ],
+                    [
+                     "min_w",
+                     0
+                    ],
+                    [
+                     "text_color",
+                     "theme.muted"
+                    ],
+                    [
+                     "truncate"
+                    ]
+                   ],
+                   "children": [
+                    "Weekly · Fable"
+                   ]
+                  },
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "bg",
+                     "theme.border"
+                    ],
+                    [
+                     "flex_none"
+                    ],
+                    [
+                     "h",
+                     4
+                    ],
+                    [
+                     "relative"
+                    ],
+                    [
+                     "rounded",
+                     2
+                    ],
+                    [
+                     "w",
+                     110
+                    ]
+                   ],
+                   "children": [
+                    {
+                     "kind": "div",
+                     "args": [],
+                     "style": [
+                      [
+                       "absolute"
+                      ],
+                      [
+                       "bg",
+                       "theme.working"
+                      ],
+                      [
+                       "h",
+                       4
+                      ],
+                      [
+                       "left",
+                       0
+                      ],
+                      [
+                       "rounded",
+                       2
+                      ],
+                      [
+                       "top",
+                       0
+                      ],
+                      [
+                       "w",
+                       3
+                      ]
+                     ],
+                     "children": []
+                    },
+                    {
+                     "kind": "div",
+                     "args": [],
+                     "style": [
+                      [
+                       "absolute"
+                      ],
+                      [
+                       "bg",
+                       "theme.foreground"
+                      ],
+                      [
+                       "h",
+                       8
+                      ],
+                      [
+                       "left",
+                       75
+                      ],
+                      [
+                       "opacity",
+                       0.75
+                      ],
+                      [
+                       "top",
+                       -2
+                      ],
+                      [
+                       "w",
+                       1
+                      ]
+                     ],
+                     "children": []
+                    }
+                   ]
+                  },
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "flex"
+                    ],
+                    [
+                     "flex_none"
+                    ],
+                    [
+                     "justify_end"
+                    ],
+                    [
+                     "text_color",
+                     "theme.working"
+                    ],
+                    [
+                     "w",
+                     36
+                    ],
+                    [
+                     "whitespace_nowrap"
+                    ]
+                   ],
+                   "children": [
+                    "3%"
+                   ]
+                  },
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "flex"
+                    ],
+                    [
+                     "flex_none"
+                    ],
+                    [
+                     "justify_end"
+                    ],
+                    [
+                     "text_color",
+                     "theme.dim"
+                    ],
+                    [
+                     "text_size",
+                     11
+                    ],
+                    [
+                     "w",
+                     48
+                    ],
+                    [
+                     "whitespace_nowrap"
+                    ]
+                   ],
+                   "children": [
+                    "2d 5h"
                    ]
                   }
                  ]
@@ -163585,6 +164266,155 @@
                ],
                "children": [
                 "34%"
+               ]
+              }
+             ]
+            },
+            {
+             "kind": "h_flex",
+             "args": [],
+             "style": [
+              [
+               "flex_none"
+              ],
+              [
+               "gap",
+               5
+              ],
+              [
+               "items_center"
+              ]
+             ],
+             "children": [
+              {
+               "kind": "div",
+               "args": [],
+               "style": [
+                [
+                 "text_color",
+                 "theme.dim"
+                ],
+                [
+                 "text_size",
+                 10.5
+                ]
+               ],
+               "children": [
+                "Fable"
+               ]
+              },
+              {
+               "kind": "div",
+               "args": [],
+               "style": [
+                [
+                 "bg",
+                 "theme.border"
+                ],
+                [
+                 "flex_none"
+                ],
+                [
+                 "h",
+                 4
+                ],
+                [
+                 "relative"
+                ],
+                [
+                 "rounded",
+                 2
+                ],
+                [
+                 "w",
+                 30
+                ]
+               ],
+               "children": [
+                {
+                 "kind": "div",
+                 "args": [],
+                 "style": [
+                  [
+                   "absolute"
+                  ],
+                  [
+                   "bg",
+                   "theme.working"
+                  ],
+                  [
+                   "h",
+                   4
+                  ],
+                  [
+                   "left",
+                   0
+                  ],
+                  [
+                   "rounded",
+                   2
+                  ],
+                  [
+                   "top",
+                   0
+                  ],
+                  [
+                   "w",
+                   1
+                  ]
+                 ],
+                 "children": []
+                },
+                {
+                 "kind": "div",
+                 "args": [],
+                 "style": [
+                  [
+                   "absolute"
+                  ],
+                  [
+                   "bg",
+                   "theme.foreground"
+                  ],
+                  [
+                   "h",
+                   8
+                  ],
+                  [
+                   "left",
+                   20
+                  ],
+                  [
+                   "opacity",
+                   0.75
+                  ],
+                  [
+                   "top",
+                   -2
+                  ],
+                  [
+                   "w",
+                   1
+                  ]
+                 ],
+                 "children": []
+                }
+               ]
+              },
+              {
+               "kind": "div",
+               "args": [],
+               "style": [
+                [
+                 "text_color",
+                 "theme.working"
+                ],
+                [
+                 "whitespace_nowrap"
+                ]
+               ],
+               "children": [
+                "3%"
                ]
               }
              ]
@@ -166209,6 +167039,224 @@
                  ]
                 }
                ]
+              },
+              {
+               "kind": "v_flex",
+               "args": [],
+               "style": [
+                [
+                 "gap",
+                 3
+                ]
+               ],
+               "children": [
+                {
+                 "kind": "h_flex",
+                 "args": [],
+                 "style": [
+                  [
+                   "gap",
+                   8
+                  ],
+                  [
+                   "id",
+                   "ul-row-claude-work-weekly_scoped:Fable"
+                  ],
+                  [
+                   "items_center"
+                  ],
+                  [
+                   "tooltip",
+                   "Tick: 68% of the time has passed.\nYou've used 3%, so you have room to spare."
+                  ]
+                 ],
+                 "children": [
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "flex_1"
+                    ],
+                    [
+                     "min_w",
+                     0
+                    ],
+                    [
+                     "text_color",
+                     "theme.muted"
+                    ],
+                    [
+                     "truncate"
+                    ]
+                   ],
+                   "children": [
+                    "Weekly · Fable"
+                   ]
+                  },
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "bg",
+                     "theme.border"
+                    ],
+                    [
+                     "flex_none"
+                    ],
+                    [
+                     "h",
+                     4
+                    ],
+                    [
+                     "relative"
+                    ],
+                    [
+                     "rounded",
+                     2
+                    ],
+                    [
+                     "w",
+                     110
+                    ]
+                   ],
+                   "children": [
+                    {
+                     "kind": "div",
+                     "args": [],
+                     "style": [
+                      [
+                       "absolute"
+                      ],
+                      [
+                       "bg",
+                       "theme.working"
+                      ],
+                      [
+                       "h",
+                       4
+                      ],
+                      [
+                       "left",
+                       0
+                      ],
+                      [
+                       "rounded",
+                       2
+                      ],
+                      [
+                       "top",
+                       0
+                      ],
+                      [
+                       "w",
+                       3
+                      ]
+                     ],
+                     "children": []
+                    },
+                    {
+                     "kind": "div",
+                     "args": [],
+                     "style": [
+                      [
+                       "absolute"
+                      ],
+                      [
+                       "bg",
+                       "theme.foreground"
+                      ],
+                      [
+                       "h",
+                       8
+                      ],
+                      [
+                       "left",
+                       75
+                      ],
+                      [
+                       "opacity",
+                       0.75
+                      ],
+                      [
+                       "top",
+                       -2
+                      ],
+                      [
+                       "w",
+                       1
+                      ]
+                     ],
+                     "children": []
+                    }
+                   ]
+                  },
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "flex"
+                    ],
+                    [
+                     "flex_none"
+                    ],
+                    [
+                     "justify_end"
+                    ],
+                    [
+                     "text_color",
+                     "theme.working"
+                    ],
+                    [
+                     "w",
+                     36
+                    ],
+                    [
+                     "whitespace_nowrap"
+                    ]
+                   ],
+                   "children": [
+                    "3%"
+                   ]
+                  },
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "flex"
+                    ],
+                    [
+                     "flex_none"
+                    ],
+                    [
+                     "justify_end"
+                    ],
+                    [
+                     "text_color",
+                     "theme.dim"
+                    ],
+                    [
+                     "text_size",
+                     11
+                    ],
+                    [
+                     "w",
+                     48
+                    ],
+                    [
+                     "whitespace_nowrap"
+                    ]
+                   ],
+                   "children": [
+                    "2d 5h"
+                   ]
+                  }
+                 ]
+                }
+               ]
               }
              ]
             }
@@ -169127,6 +170175,155 @@
                ]
               }
              ]
+            },
+            {
+             "kind": "h_flex",
+             "args": [],
+             "style": [
+              [
+               "flex_none"
+              ],
+              [
+               "gap",
+               5
+              ],
+              [
+               "items_center"
+              ]
+             ],
+             "children": [
+              {
+               "kind": "div",
+               "args": [],
+               "style": [
+                [
+                 "text_color",
+                 "theme.dim"
+                ],
+                [
+                 "text_size",
+                 10.5
+                ]
+               ],
+               "children": [
+                "Fable"
+               ]
+              },
+              {
+               "kind": "div",
+               "args": [],
+               "style": [
+                [
+                 "bg",
+                 "theme.border"
+                ],
+                [
+                 "flex_none"
+                ],
+                [
+                 "h",
+                 4
+                ],
+                [
+                 "relative"
+                ],
+                [
+                 "rounded",
+                 2
+                ],
+                [
+                 "w",
+                 30
+                ]
+               ],
+               "children": [
+                {
+                 "kind": "div",
+                 "args": [],
+                 "style": [
+                  [
+                   "absolute"
+                  ],
+                  [
+                   "bg",
+                   "theme.working"
+                  ],
+                  [
+                   "h",
+                   4
+                  ],
+                  [
+                   "left",
+                   0
+                  ],
+                  [
+                   "rounded",
+                   2
+                  ],
+                  [
+                   "top",
+                   0
+                  ],
+                  [
+                   "w",
+                   1
+                  ]
+                 ],
+                 "children": []
+                },
+                {
+                 "kind": "div",
+                 "args": [],
+                 "style": [
+                  [
+                   "absolute"
+                  ],
+                  [
+                   "bg",
+                   "theme.foreground"
+                  ],
+                  [
+                   "h",
+                   8
+                  ],
+                  [
+                   "left",
+                   20
+                  ],
+                  [
+                   "opacity",
+                   0.75
+                  ],
+                  [
+                   "top",
+                   -2
+                  ],
+                  [
+                   "w",
+                   1
+                  ]
+                 ],
+                 "children": []
+                }
+               ]
+              },
+              {
+               "kind": "div",
+               "args": [],
+               "style": [
+                [
+                 "text_color",
+                 "theme.working"
+                ],
+                [
+                 "whitespace_nowrap"
+                ]
+               ],
+               "children": [
+                "3%"
+               ]
+              }
+             ]
             }
            ]
           },
@@ -171748,6 +172945,224 @@
                  ]
                 }
                ]
+              },
+              {
+               "kind": "v_flex",
+               "args": [],
+               "style": [
+                [
+                 "gap",
+                 3
+                ]
+               ],
+               "children": [
+                {
+                 "kind": "h_flex",
+                 "args": [],
+                 "style": [
+                  [
+                   "gap",
+                   8
+                  ],
+                  [
+                   "id",
+                   "ul-row-claude-work-weekly_scoped:Fable"
+                  ],
+                  [
+                   "items_center"
+                  ],
+                  [
+                   "tooltip",
+                   "Tick: 68% of the time has passed.\nYou've used 3%, so you have room to spare."
+                  ]
+                 ],
+                 "children": [
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "flex_1"
+                    ],
+                    [
+                     "min_w",
+                     0
+                    ],
+                    [
+                     "text_color",
+                     "theme.muted"
+                    ],
+                    [
+                     "truncate"
+                    ]
+                   ],
+                   "children": [
+                    "Weekly · Fable"
+                   ]
+                  },
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "bg",
+                     "theme.border"
+                    ],
+                    [
+                     "flex_none"
+                    ],
+                    [
+                     "h",
+                     4
+                    ],
+                    [
+                     "relative"
+                    ],
+                    [
+                     "rounded",
+                     2
+                    ],
+                    [
+                     "w",
+                     110
+                    ]
+                   ],
+                   "children": [
+                    {
+                     "kind": "div",
+                     "args": [],
+                     "style": [
+                      [
+                       "absolute"
+                      ],
+                      [
+                       "bg",
+                       "theme.working"
+                      ],
+                      [
+                       "h",
+                       4
+                      ],
+                      [
+                       "left",
+                       0
+                      ],
+                      [
+                       "rounded",
+                       2
+                      ],
+                      [
+                       "top",
+                       0
+                      ],
+                      [
+                       "w",
+                       3
+                      ]
+                     ],
+                     "children": []
+                    },
+                    {
+                     "kind": "div",
+                     "args": [],
+                     "style": [
+                      [
+                       "absolute"
+                      ],
+                      [
+                       "bg",
+                       "theme.foreground"
+                      ],
+                      [
+                       "h",
+                       8
+                      ],
+                      [
+                       "left",
+                       75
+                      ],
+                      [
+                       "opacity",
+                       0.75
+                      ],
+                      [
+                       "top",
+                       -2
+                      ],
+                      [
+                       "w",
+                       1
+                      ]
+                     ],
+                     "children": []
+                    }
+                   ]
+                  },
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "flex"
+                    ],
+                    [
+                     "flex_none"
+                    ],
+                    [
+                     "justify_end"
+                    ],
+                    [
+                     "text_color",
+                     "theme.working"
+                    ],
+                    [
+                     "w",
+                     36
+                    ],
+                    [
+                     "whitespace_nowrap"
+                    ]
+                   ],
+                   "children": [
+                    "3%"
+                   ]
+                  },
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "flex"
+                    ],
+                    [
+                     "flex_none"
+                    ],
+                    [
+                     "justify_end"
+                    ],
+                    [
+                     "text_color",
+                     "theme.dim"
+                    ],
+                    [
+                     "text_size",
+                     11
+                    ],
+                    [
+                     "w",
+                     48
+                    ],
+                    [
+                     "whitespace_nowrap"
+                    ]
+                   ],
+                   "children": [
+                    "2d 5h"
+                   ]
+                  }
+                 ]
+                }
+               ]
               }
              ]
             }
@@ -174088,6 +175503,40 @@
                ],
                "children": [
                 "34%"
+               ]
+              }
+             ]
+            },
+            {
+             "kind": "h_flex",
+             "args": [],
+             "style": [
+              [
+               "flex_none"
+              ],
+              [
+               "gap",
+               5
+              ],
+              [
+               "items_center"
+              ]
+             ],
+             "children": [
+              {
+               "kind": "div",
+               "args": [],
+               "style": [
+                [
+                 "text_color",
+                 "theme.working"
+                ],
+                [
+                 "whitespace_nowrap"
+                ]
+               ],
+               "children": [
+                "3%"
                ]
               }
              ]
@@ -176171,6 +177620,224 @@
                  ]
                 }
                ]
+              },
+              {
+               "kind": "v_flex",
+               "args": [],
+               "style": [
+                [
+                 "gap",
+                 3
+                ]
+               ],
+               "children": [
+                {
+                 "kind": "h_flex",
+                 "args": [],
+                 "style": [
+                  [
+                   "gap",
+                   8
+                  ],
+                  [
+                   "id",
+                   "ul-row-claude-work-weekly_scoped:Fable"
+                  ],
+                  [
+                   "items_center"
+                  ],
+                  [
+                   "tooltip",
+                   "Tick: 68% of the time has passed.\nYou've used 3%, so you have room to spare."
+                  ]
+                 ],
+                 "children": [
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "flex_1"
+                    ],
+                    [
+                     "min_w",
+                     0
+                    ],
+                    [
+                     "text_color",
+                     "theme.muted"
+                    ],
+                    [
+                     "truncate"
+                    ]
+                   ],
+                   "children": [
+                    "Weekly · Fable"
+                   ]
+                  },
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "bg",
+                     "theme.border"
+                    ],
+                    [
+                     "flex_none"
+                    ],
+                    [
+                     "h",
+                     4
+                    ],
+                    [
+                     "relative"
+                    ],
+                    [
+                     "rounded",
+                     2
+                    ],
+                    [
+                     "w",
+                     110
+                    ]
+                   ],
+                   "children": [
+                    {
+                     "kind": "div",
+                     "args": [],
+                     "style": [
+                      [
+                       "absolute"
+                      ],
+                      [
+                       "bg",
+                       "theme.working"
+                      ],
+                      [
+                       "h",
+                       4
+                      ],
+                      [
+                       "left",
+                       0
+                      ],
+                      [
+                       "rounded",
+                       2
+                      ],
+                      [
+                       "top",
+                       0
+                      ],
+                      [
+                       "w",
+                       3
+                      ]
+                     ],
+                     "children": []
+                    },
+                    {
+                     "kind": "div",
+                     "args": [],
+                     "style": [
+                      [
+                       "absolute"
+                      ],
+                      [
+                       "bg",
+                       "theme.foreground"
+                      ],
+                      [
+                       "h",
+                       8
+                      ],
+                      [
+                       "left",
+                       75
+                      ],
+                      [
+                       "opacity",
+                       0.75
+                      ],
+                      [
+                       "top",
+                       -2
+                      ],
+                      [
+                       "w",
+                       1
+                      ]
+                     ],
+                     "children": []
+                    }
+                   ]
+                  },
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "flex"
+                    ],
+                    [
+                     "flex_none"
+                    ],
+                    [
+                     "justify_end"
+                    ],
+                    [
+                     "text_color",
+                     "theme.working"
+                    ],
+                    [
+                     "w",
+                     36
+                    ],
+                    [
+                     "whitespace_nowrap"
+                    ]
+                   ],
+                   "children": [
+                    "3%"
+                   ]
+                  },
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "flex"
+                    ],
+                    [
+                     "flex_none"
+                    ],
+                    [
+                     "justify_end"
+                    ],
+                    [
+                     "text_color",
+                     "theme.dim"
+                    ],
+                    [
+                     "text_size",
+                     11
+                    ],
+                    [
+                     "w",
+                     48
+                    ],
+                    [
+                     "whitespace_nowrap"
+                    ]
+                   ],
+                   "children": [
+                    "2d 5h"
+                   ]
+                  }
+                 ]
+                }
+               ]
               }
              ]
             }
@@ -178511,6 +180178,40 @@
                ],
                "children": [
                 "34%"
+               ]
+              }
+             ]
+            },
+            {
+             "kind": "h_flex",
+             "args": [],
+             "style": [
+              [
+               "flex_none"
+              ],
+              [
+               "gap",
+               5
+              ],
+              [
+               "items_center"
+              ]
+             ],
+             "children": [
+              {
+               "kind": "div",
+               "args": [],
+               "style": [
+                [
+                 "text_color",
+                 "theme.working"
+                ],
+                [
+                 "whitespace_nowrap"
+                ]
+               ],
+               "children": [
+                "3%"
                ]
               }
              ]
@@ -180594,6 +182295,224 @@
                  ]
                 }
                ]
+              },
+              {
+               "kind": "v_flex",
+               "args": [],
+               "style": [
+                [
+                 "gap",
+                 3
+                ]
+               ],
+               "children": [
+                {
+                 "kind": "h_flex",
+                 "args": [],
+                 "style": [
+                  [
+                   "gap",
+                   8
+                  ],
+                  [
+                   "id",
+                   "ul-row-claude-work-weekly_scoped:Fable"
+                  ],
+                  [
+                   "items_center"
+                  ],
+                  [
+                   "tooltip",
+                   "Tick: 68% of the time has passed.\nYou've used 3%, so you have room to spare."
+                  ]
+                 ],
+                 "children": [
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "flex_1"
+                    ],
+                    [
+                     "min_w",
+                     0
+                    ],
+                    [
+                     "text_color",
+                     "theme.muted"
+                    ],
+                    [
+                     "truncate"
+                    ]
+                   ],
+                   "children": [
+                    "Weekly · Fable"
+                   ]
+                  },
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "bg",
+                     "theme.border"
+                    ],
+                    [
+                     "flex_none"
+                    ],
+                    [
+                     "h",
+                     4
+                    ],
+                    [
+                     "relative"
+                    ],
+                    [
+                     "rounded",
+                     2
+                    ],
+                    [
+                     "w",
+                     110
+                    ]
+                   ],
+                   "children": [
+                    {
+                     "kind": "div",
+                     "args": [],
+                     "style": [
+                      [
+                       "absolute"
+                      ],
+                      [
+                       "bg",
+                       "theme.working"
+                      ],
+                      [
+                       "h",
+                       4
+                      ],
+                      [
+                       "left",
+                       0
+                      ],
+                      [
+                       "rounded",
+                       2
+                      ],
+                      [
+                       "top",
+                       0
+                      ],
+                      [
+                       "w",
+                       3
+                      ]
+                     ],
+                     "children": []
+                    },
+                    {
+                     "kind": "div",
+                     "args": [],
+                     "style": [
+                      [
+                       "absolute"
+                      ],
+                      [
+                       "bg",
+                       "theme.foreground"
+                      ],
+                      [
+                       "h",
+                       8
+                      ],
+                      [
+                       "left",
+                       75
+                      ],
+                      [
+                       "opacity",
+                       0.75
+                      ],
+                      [
+                       "top",
+                       -2
+                      ],
+                      [
+                       "w",
+                       1
+                      ]
+                     ],
+                     "children": []
+                    }
+                   ]
+                  },
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "flex"
+                    ],
+                    [
+                     "flex_none"
+                    ],
+                    [
+                     "justify_end"
+                    ],
+                    [
+                     "text_color",
+                     "theme.working"
+                    ],
+                    [
+                     "w",
+                     36
+                    ],
+                    [
+                     "whitespace_nowrap"
+                    ]
+                   ],
+                   "children": [
+                    "3%"
+                   ]
+                  },
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "flex"
+                    ],
+                    [
+                     "flex_none"
+                    ],
+                    [
+                     "justify_end"
+                    ],
+                    [
+                     "text_color",
+                     "theme.dim"
+                    ],
+                    [
+                     "text_size",
+                     11
+                    ],
+                    [
+                     "w",
+                     48
+                    ],
+                    [
+                     "whitespace_nowrap"
+                    ]
+                   ],
+                   "children": [
+                    "2d 5h"
+                   ]
+                  }
+                 ]
+                }
+               ]
               }
              ]
             }
@@ -182937,6 +184856,40 @@
                ]
               }
              ]
+            },
+            {
+             "kind": "h_flex",
+             "args": [],
+             "style": [
+              [
+               "flex_none"
+              ],
+              [
+               "gap",
+               5
+              ],
+              [
+               "items_center"
+              ]
+             ],
+             "children": [
+              {
+               "kind": "div",
+               "args": [],
+               "style": [
+                [
+                 "text_color",
+                 "theme.working"
+                ],
+                [
+                 "whitespace_nowrap"
+                ]
+               ],
+               "children": [
+                "3%"
+               ]
+              }
+             ]
             }
            ]
           },
@@ -184538,6 +186491,117 @@
                ],
                "children": [
                 "Weekly"
+               ]
+              }
+             ]
+            },
+            {
+             "kind": "h_flex",
+             "args": [],
+             "style": [
+              [
+               "cursor_pointer"
+              ],
+              [
+               "gap",
+               8
+              ],
+              [
+               "hover",
+               {
+                "kind": "style",
+                "args": [],
+                "style": [
+                 [
+                  "bg",
+                  "theme.hover"
+                 ]
+                ],
+                "children": []
+               }
+              ],
+              [
+               "id",
+               "w-claude-work-weekly_scoped:Fable"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "on_click",
+               "fn"
+              ],
+              [
+               "pl",
+               21
+              ],
+              [
+               "py",
+               3
+              ],
+              [
+               "rounded",
+               4
+              ]
+             ],
+             "children": [
+              {
+               "kind": "div",
+               "args": [],
+               "style": [
+                [
+                 "bg",
+                 "theme.accent"
+                ],
+                [
+                 "border",
+                 1
+                ],
+                [
+                 "border_color",
+                 "theme.accent"
+                ],
+                [
+                 "flex"
+                ],
+                [
+                 "items_center"
+                ],
+                [
+                 "justify_center"
+                ],
+                [
+                 "rounded",
+                 3
+                ],
+                [
+                 "size",
+                 13
+                ],
+                [
+                 "text_color",
+                 "theme.accent_foreground"
+                ],
+                [
+                 "text_size",
+                 9
+                ]
+               ],
+               "children": [
+                "✓"
+               ]
+              },
+              {
+               "kind": "div",
+               "args": [],
+               "style": [
+                [
+                 "text_color",
+                 "theme.muted"
+                ]
+               ],
+               "children": [
+                "Weekly · Fable"
                ]
               }
              ]
@@ -187376,6 +189440,40 @@
                ]
               }
              ]
+            },
+            {
+             "kind": "h_flex",
+             "args": [],
+             "style": [
+              [
+               "flex_none"
+              ],
+              [
+               "gap",
+               5
+              ],
+              [
+               "items_center"
+              ]
+             ],
+             "children": [
+              {
+               "kind": "div",
+               "args": [],
+               "style": [
+                [
+                 "text_color",
+                 "theme.working"
+                ],
+                [
+                 "whitespace_nowrap"
+                ]
+               ],
+               "children": [
+                "3%"
+               ]
+              }
+             ]
             }
            ]
           },
@@ -189268,6 +191366,224 @@
                    ],
                    "children": [
                     "2d 6h"
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "kind": "v_flex",
+               "args": [],
+               "style": [
+                [
+                 "gap",
+                 3
+                ]
+               ],
+               "children": [
+                {
+                 "kind": "h_flex",
+                 "args": [],
+                 "style": [
+                  [
+                   "gap",
+                   8
+                  ],
+                  [
+                   "id",
+                   "ul-row-claude-work-weekly_scoped:Fable"
+                  ],
+                  [
+                   "items_center"
+                  ],
+                  [
+                   "tooltip",
+                   "Tick: 68% of the time has passed.\nYou've used 3%, so you have room to spare."
+                  ]
+                 ],
+                 "children": [
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "flex_1"
+                    ],
+                    [
+                     "min_w",
+                     0
+                    ],
+                    [
+                     "text_color",
+                     "theme.muted"
+                    ],
+                    [
+                     "truncate"
+                    ]
+                   ],
+                   "children": [
+                    "Weekly · Fable"
+                   ]
+                  },
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "bg",
+                     "theme.border"
+                    ],
+                    [
+                     "flex_none"
+                    ],
+                    [
+                     "h",
+                     4
+                    ],
+                    [
+                     "relative"
+                    ],
+                    [
+                     "rounded",
+                     2
+                    ],
+                    [
+                     "w",
+                     110
+                    ]
+                   ],
+                   "children": [
+                    {
+                     "kind": "div",
+                     "args": [],
+                     "style": [
+                      [
+                       "absolute"
+                      ],
+                      [
+                       "bg",
+                       "theme.working"
+                      ],
+                      [
+                       "h",
+                       4
+                      ],
+                      [
+                       "left",
+                       0
+                      ],
+                      [
+                       "rounded",
+                       2
+                      ],
+                      [
+                       "top",
+                       0
+                      ],
+                      [
+                       "w",
+                       3
+                      ]
+                     ],
+                     "children": []
+                    },
+                    {
+                     "kind": "div",
+                     "args": [],
+                     "style": [
+                      [
+                       "absolute"
+                      ],
+                      [
+                       "bg",
+                       "theme.foreground"
+                      ],
+                      [
+                       "h",
+                       8
+                      ],
+                      [
+                       "left",
+                       75
+                      ],
+                      [
+                       "opacity",
+                       0.75
+                      ],
+                      [
+                       "top",
+                       -2
+                      ],
+                      [
+                       "w",
+                       1
+                      ]
+                     ],
+                     "children": []
+                    }
+                   ]
+                  },
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "flex"
+                    ],
+                    [
+                     "flex_none"
+                    ],
+                    [
+                     "justify_end"
+                    ],
+                    [
+                     "text_color",
+                     "theme.working"
+                    ],
+                    [
+                     "w",
+                     36
+                    ],
+                    [
+                     "whitespace_nowrap"
+                    ]
+                   ],
+                   "children": [
+                    "3%"
+                   ]
+                  },
+                  {
+                   "kind": "div",
+                   "args": [],
+                   "style": [
+                    [
+                     "flex"
+                    ],
+                    [
+                     "flex_none"
+                    ],
+                    [
+                     "justify_end"
+                    ],
+                    [
+                     "text_color",
+                     "theme.dim"
+                    ],
+                    [
+                     "text_size",
+                     11
+                    ],
+                    [
+                     "w",
+                     48
+                    ],
+                    [
+                     "whitespace_nowrap"
+                    ]
+                   ],
+                   "children": [
+                    "2d 5h"
                    ]
                   }
                  ]
@@ -191613,6 +193929,40 @@
                ],
                "children": [
                 "34%"
+               ]
+              }
+             ]
+            },
+            {
+             "kind": "h_flex",
+             "args": [],
+             "style": [
+              [
+               "flex_none"
+              ],
+              [
+               "gap",
+               5
+              ],
+              [
+               "items_center"
+              ]
+             ],
+             "children": [
+              {
+               "kind": "div",
+               "args": [],
+               "style": [
+                [
+                 "text_color",
+                 "theme.working"
+                ],
+                [
+                 "whitespace_nowrap"
+                ]
+               ],
+               "children": [
+                "3%"
                ]
               }
              ]
