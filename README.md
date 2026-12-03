@@ -287,6 +287,7 @@ Nothing to set up: install `agy` (1.1.11 or newer), sign in once, and its limits
 - With `claudeAccounts`, each account's `claude` is asked with its own `CLAUDE_CONFIG_DIR`, and the focused session's log is looked up in each account's folder.
 - For Antigravity it runs `agy --version`, `agy models`, `agy -p "/usage"` and (on agy 1.5+, at most hourly unless you Refresh) `agy acp`, with their log sent to a temporary folder that is deleted after. `agy acp` lists your saved conversations' titles there; what reaches the mod is the reopened conversation's reply (its id, models and modes, no titles or messages), and only the plan's name is used. agy keeps its own small state files, as on any run.
 - It changes no Claude Code, Codex, OpenCode, Pi or Antigravity settings.
+- **Other machines** (off by default; Settings → "Read agents on other machines"). When the focused terminal runs on another machine connected to Herdr, its session is read on that machine; a limits CLI missing here is asked on the connected machines. To do this, the mod copies its `helpers/` folder to `~/.cache/herdr-usage-limits/` on that machine and runs it there with `sh`.
 
 > [!NOTE]
 > `get_usage` is an internal Claude Code interface, checked on 2.1.317. If an update changes it, Claude shows `!` with the error instead of numbers.

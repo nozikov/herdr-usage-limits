@@ -2,7 +2,7 @@ const NODE = Symbol("node");
 const STYLE_CALLBACKS = new Set(["hover"]);
 const UNRECORDED = new Set(["when"]);
 
-const fresh = () => ({ shared: {}, props: null, focused: null, exec: async () => ({ code: 1, stdout: "" }), execs: [], sets: [], ids: new Map() });
+const fresh = () => ({ shared: {}, props: null, focused: null, machines: [], exec: async () => ({ code: 1, stdout: "" }), execs: [], sets: [], ids: new Map() });
 export const host = fresh();
 export const resetHost = () => Object.assign(host, fresh());
 
@@ -51,6 +51,7 @@ export const theme = () => THEME;
 export const props = () => host.props;
 export const focused = () => host.focused;
 export const appHome = () => "/app";
+export const machines = () => host.machines;
 export const shared = (key) => host.shared[key] ?? null;
 export const setShared = (key, value) => {
   host.sets.push([key, value]);

@@ -8,6 +8,7 @@ import { settingsRows } from "../lib/settings.js";
 const PANEL_BOX_W = 40;
 const WINDOW_INDENT = 21;
 const SESSION_NUMBERS = ["Context", "Calls", "Compactions"];
+const OTHER_MACHINES_NOTE = "copies helpers/ to ~/.cache there";
 const DATA_NOTE = "Data: claude, codex, agy, opencode, opencode go and pi, from their local files and OpenCode's usage endpoint.";
 
 function checkBox(on, t) {
@@ -86,6 +87,7 @@ export function settingsPanel(canGoBack, states, panel) {
     .child(rule(t))
     .child(check({ id: "opt-reset-time", on: prefs.showResetTime, label: [text("Always show time to reset", t.foreground)], onToggle: act.toggleResetTime }, t))
     .child(check({ id: "opt-bars", on: prefs.showBars, label: [text("Show bars", t.foreground)], onToggle: act.toggleBars }, t))
+    .child(check({ id: "opt-other-machines", on: prefs.otherMachines, label: [text("Read agents on other machines", t.foreground)], extra: OTHER_MACHINES_NOTE, onToggle: act.toggleOtherMachines }, t))
     .child(rule(t))
     .child(sessionChecks(prefs, act, t))
     .child(div().text_size(10.5).text_color(t.dim).child(DATA_NOTE));

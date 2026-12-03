@@ -65,7 +65,7 @@ export default class UsageLimits extends View {
     cx.spawn(async (later) => {
       const prev = states()[p.id] ?? NEVER_FETCHED;
       const withPlan = asksSlowPlan(p, prev, nowS(), forced);
-      const next = await runProviderHelper(p, withPlan).then((r) => fetchedState(prev, p, r, nowS(), withPlan)).catch((e) => crashedState(prev, p, e, nowS()));
+      const next = await runProviderHelper(p, withPlan, { otherMachines: this.prefs().otherMachines }).then((r) => fetchedState(prev, p, r, nowS(), withPlan)).catch((e) => crashedState(prev, p, e, nowS()));
       this.fetching[p.id] = false;
       setShared(KEY_STATE, { ...states(), [p.id]: next });
       if (this.forcedNext[p.id]) {
@@ -91,7 +91,7 @@ export default class UsageLimits extends View {
     if (!terminal) return this.forgetSession();
     this.sessionBusy = true;
     cx.spawn(async (later) => {
-      const read = await readTerminalSession(terminal, { claudeDirs: claudeConfigDirs(this.providers), numbers });
+      const read = await readTerminalSession(terminal, { claudeDirs: claudeConfigDirs(this.providers), numbers, otherMachines: this.prefs().otherMachines });
       this.sessionBusy = false;
       if (terminal !== this.terminal || sessionRevision !== this.sessionRevision) return this.readSession(later);
       const keep = sessionWanted(this.prefs());
