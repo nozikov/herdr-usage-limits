@@ -73,7 +73,9 @@ async function runHelper(machine, helper, args, opts = {}) {
   return exec("sh", [`${dir}/${helper}`, ...args], { timeout: REMOTE_HELPER_DEADLINE_MS, ...opts, on: machine });
 }
 
-const remoteMachines = () => machines().filter((m) => m.name && m.layout !== "unavailable").map((m) => m.name);
+const remoteMachines = () => machines().filter((m) => m.name && m.layout === "ready").map((m) => m.name);
+
+export const readyOtherMachines = () => remoteMachines().join(",");
 
 const machineWhereProviderAnswered = {};
 

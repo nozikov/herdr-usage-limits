@@ -2,7 +2,7 @@ import { View } from "gpui-kit";
 import { focused, theme, props, shared, setShared } from "herdr";
 import { activeAccountId, claudeConfigDirs, marksActiveAccount, providersFor } from "./providers/index.js";
 import { KEY_PREFS, KEY_REFRESH, KEY_STATE, nowS, refreshCooling, states, viewActions } from "./actions.js";
-import { runProviderHelper, readTerminalSession } from "./io/helpers.js";
+import { readTerminalSession, readyOtherMachines, runProviderHelper } from "./io/helpers.js";
 import { PANEL, barModel, cardModel, chooseDensity, sessionNumbersWidth, wanted } from "./lib/view.js";
 import { effectivePrefs, inPanel } from "./lib/prefs.js";
 import { sessionOnBar, sessionView } from "./lib/session.js";
@@ -128,6 +128,15 @@ export default class UsageLimits extends View {
     for (const p of want) this.fetch(p, cx, true);
   }
 
+  fetchMissingOnceMachinesConnect(cx, prefs) {
+    const ready = prefs.otherMachines ? readyOtherMachines() : "";
+    const before = this.readyMachines;
+    this.readyMachines = ready;
+    if (ready === "" || ready === before) return;
+    const st = states();
+    for (const p of this.providers) if (st[p.id]?.installed === false && p.kind !== "spend" && wanted(prefs, p, st, this.providers)) this.fetch(p, cx);
+  }
+
   drawPanel(t, prefs) {
     const st = states();
     const panel = cardModel(st, nowS(), this.providers, prefs, this.activeAccount);
@@ -145,6 +154,7 @@ export default class UsageLimits extends View {
     const prefs = this.prefs();
     this.followFocus(cx, prefs);
     this.fetchNewlyWanted(cx, prefs);
+    this.fetchMissingOnceMachinesConnect(cx, prefs);
     const t = theme();
     const model = barModel(states(), prefs, nowS(), this.providers, this.activeAccount);
     const numbers = sessionOnBar(this.session?.data, prefs);
