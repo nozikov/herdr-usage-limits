@@ -31395,6 +31395,133 @@
            ]
           },
           {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
+             ]
+            }
+           ]
+          },
+          {
            "kind": "div",
            "args": [],
            "style": [
@@ -35186,6 +35313,133 @@
            ]
           },
           {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
+             ]
+            }
+           ]
+          },
+          {
            "kind": "div",
            "args": [],
            "style": [
@@ -36033,6 +36287,7 @@
       "shownWindows": [],
       "showResetTime": false,
       "showBars": true,
+      "otherMachines": false,
       "sessionOnBar": [],
       "panelHidden": [],
       "folded": [],
@@ -38865,6 +39120,133 @@
            ]
           },
           {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
+             ]
+            }
+           ]
+          },
+          {
            "kind": "div",
            "args": [],
            "style": [
@@ -39680,6 +40062,7 @@
       "shownWindows": [],
       "showResetTime": false,
       "showBars": true,
+      "otherMachines": false,
       "sessionOnBar": [],
       "panelHidden": [],
       "folded": [],
@@ -42512,6 +42895,133 @@
            ]
           },
           {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
+             ]
+            }
+           ]
+          },
+          {
            "kind": "div",
            "args": [],
            "style": [
@@ -43418,6 +43928,7 @@
       "shownWindows": [],
       "showResetTime": false,
       "showBars": true,
+      "otherMachines": false,
       "sessionOnBar": [
        "context"
       ],
@@ -46252,6 +46763,133 @@
            ]
           },
           {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
+             ]
+            }
+           ]
+          },
+          {
            "kind": "div",
            "args": [],
            "style": [
@@ -47209,6 +47847,7 @@
       "shownWindows": [],
       "showResetTime": false,
       "showBars": true,
+      "otherMachines": false,
       "sessionOnBar": [
        "context",
        "calls"
@@ -50044,6 +50683,133 @@
            ]
           },
           {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
+             ]
+            }
+           ]
+          },
+          {
            "kind": "div",
            "args": [],
            "style": [
@@ -51052,6 +51818,7 @@
       "shownWindows": [],
       "showResetTime": false,
       "showBars": true,
+      "otherMachines": false,
       "sessionOnBar": [
        "context",
        "calls",
@@ -53883,6 +54650,133 @@
              ],
              "children": [
               "Show bars"
+             ]
+            }
+           ]
+          },
+          {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
              ]
             }
            ]
@@ -57704,6 +58598,133 @@
              ],
              "children": [
               "Show bars"
+             ]
+            }
+           ]
+          },
+          {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
              ]
             }
            ]
@@ -62135,6 +63156,133 @@
            ]
           },
           {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
+             ]
+            }
+           ]
+          },
+          {
            "kind": "div",
            "args": [],
            "style": [
@@ -63143,6 +64291,7 @@
       "shownWindows": [],
       "showResetTime": true,
       "showBars": true,
+      "otherMachines": false,
       "sessionOnBar": [
        "context",
        "calls",
@@ -65979,6 +67128,133 @@
            ]
           },
           {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
+             ]
+            }
+           ]
+          },
+          {
            "kind": "div",
            "args": [],
            "style": [
@@ -66987,6 +68263,7 @@
       "shownWindows": [],
       "showResetTime": true,
       "showBars": false,
+      "otherMachines": false,
       "sessionOnBar": [
        "context",
        "calls",
@@ -69823,6 +71100,133 @@
            ]
           },
           {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
+             ]
+            }
+           ]
+          },
+          {
            "kind": "div",
            "args": [],
            "style": [
@@ -70947,6 +72351,7 @@
       "shownWindows": [],
       "showResetTime": true,
       "showBars": false,
+      "otherMachines": false,
       "sessionOnBar": [
        "context",
        "calls",
@@ -73785,6 +75190,133 @@
            ]
           },
           {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
+             ]
+            }
+           ]
+          },
+          {
            "kind": "div",
            "args": [],
            "style": [
@@ -74909,6 +76441,7 @@
       "shownWindows": [],
       "showResetTime": true,
       "showBars": false,
+      "otherMachines": false,
       "sessionOnBar": [
        "context",
        "calls",
@@ -77749,6 +79282,133 @@
            ]
           },
           {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
+             ]
+            }
+           ]
+          },
+          {
            "kind": "div",
            "args": [],
            "style": [
@@ -78873,6 +80533,7 @@
       "shownWindows": [],
       "showResetTime": true,
       "showBars": false,
+      "otherMachines": false,
       "sessionOnBar": [
        "context",
        "calls",
@@ -78900,6 +80561,7 @@
       "shownWindows": [],
       "showResetTime": true,
       "showBars": false,
+      "otherMachines": false,
       "sessionOnBar": [
        "context",
        "calls",
@@ -81740,6 +83402,133 @@
            ]
           },
           {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
+             ]
+            }
+           ]
+          },
+          {
            "kind": "div",
            "args": [],
            "style": [
@@ -82864,6 +84653,7 @@
       "shownWindows": [],
       "showResetTime": true,
       "showBars": false,
+      "otherMachines": false,
       "sessionOnBar": [
        "context",
        "calls",
@@ -86420,6 +88210,7 @@
       "shownWindows": [],
       "showResetTime": true,
       "showBars": false,
+      "otherMachines": false,
       "sessionOnBar": [
        "context",
        "calls",
@@ -89514,6 +91305,7 @@
       "shownWindows": [],
       "showResetTime": true,
       "showBars": false,
+      "otherMachines": false,
       "sessionOnBar": [
        "context",
        "calls",
@@ -106000,6 +107792,7 @@
       "shownWindows": [],
       "showResetTime": false,
       "showBars": true,
+      "otherMachines": false,
       "sessionOnBar": [],
       "panelHidden": [],
       "folded": [
@@ -108021,6 +109814,133 @@
              ],
              "children": [
               "Show bars"
+             ]
+            }
+           ]
+          },
+          {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
              ]
             }
            ]
@@ -138250,6 +140170,133 @@
            ]
           },
           {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
+             ]
+            }
+           ]
+          },
+          {
            "kind": "div",
            "args": [],
            "style": [
@@ -140929,6 +142976,133 @@
            ]
           },
           {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
+             ]
+            }
+           ]
+          },
+          {
            "kind": "div",
            "args": [],
            "style": [
@@ -143429,6 +145603,133 @@
            ]
           },
           {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
+             ]
+            }
+           ]
+          },
+          {
            "kind": "div",
            "args": [],
            "style": [
@@ -143991,6 +146292,7 @@
       "shownWindows": [],
       "showResetTime": false,
       "showBars": false,
+      "otherMachines": false,
       "sessionOnBar": [],
       "panelHidden": [],
       "folded": [],
@@ -148470,6 +150772,133 @@
            ]
           },
           {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
+             ]
+            }
+           ]
+          },
+          {
            "kind": "div",
            "args": [],
            "style": [
@@ -151349,6 +153778,133 @@
            ]
           },
           {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
+             ]
+            }
+           ]
+          },
+          {
            "kind": "div",
            "args": [],
            "style": [
@@ -152137,6 +154693,7 @@
       "shownWindows": [],
       "showResetTime": false,
       "showBars": true,
+      "otherMachines": false,
       "sessionOnBar": [
        "context"
       ],
@@ -188587,6 +191144,133 @@
            ]
           },
           {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
+             ]
+            }
+           ]
+          },
+          {
            "kind": "div",
            "args": [],
            "style": [
@@ -194282,6 +196966,7 @@
       "shownWindows": [],
       "showResetTime": false,
       "showBars": true,
+      "otherMachines": false,
       "sessionOnBar": [],
       "panelHidden": [
        "session"
@@ -215929,6 +218614,133 @@
            ]
           },
           {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
+             ]
+            }
+           ]
+          },
+          {
            "kind": "div",
            "args": [],
            "style": [
@@ -221393,6 +224205,133 @@
            ]
           },
           {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
+             ]
+            }
+           ]
+          },
+          {
            "kind": "div",
            "args": [],
            "style": [
@@ -223763,6 +226702,7 @@
       ],
       "showResetTime": false,
       "showBars": true,
+      "otherMachines": false,
       "sessionOnBar": [],
       "panelHidden": [],
       "folded": [],
@@ -227023,6 +229963,133 @@
            ]
           },
           {
+           "kind": "h_flex",
+           "args": [],
+           "style": [
+            [
+             "cursor_pointer"
+            ],
+            [
+             "gap",
+             8
+            ],
+            [
+             "hover",
+             {
+              "kind": "style",
+              "args": [],
+              "style": [
+               [
+                "bg",
+                "theme.hover"
+               ]
+              ],
+              "children": []
+             }
+            ],
+            [
+             "id",
+             "opt-other-machines"
+            ],
+            [
+             "items_center"
+            ],
+            [
+             "on_click",
+             "fn"
+            ],
+            [
+             "pl",
+             0
+            ],
+            [
+             "py",
+             3
+            ],
+            [
+             "rounded",
+             4
+            ]
+           ],
+           "children": [
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "bg",
+               "theme.popover"
+              ],
+              [
+               "border",
+               1
+              ],
+              [
+               "border_color",
+               "theme.input"
+              ],
+              [
+               "flex"
+              ],
+              [
+               "items_center"
+              ],
+              [
+               "justify_center"
+              ],
+              [
+               "rounded",
+               3
+              ],
+              [
+               "size",
+               13
+              ],
+              [
+               "text_color",
+               "theme.accent_foreground"
+              ],
+              [
+               "text_size",
+               9
+              ]
+             ],
+             "children": [
+              ""
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.foreground"
+              ]
+             ],
+             "children": [
+              "Read agents on other machines"
+             ]
+            },
+            {
+             "kind": "div",
+             "args": [],
+             "style": [
+              [
+               "text_color",
+               "theme.dim"
+              ],
+              [
+               "truncate"
+              ]
+             ],
+             "children": [
+              "copies helpers/ to ~/.cache there"
+             ]
+            }
+           ]
+          },
+          {
            "kind": "div",
            "args": [],
            "style": [
@@ -229093,6 +232160,7 @@
       "shownWindows": [],
       "showResetTime": false,
       "showBars": true,
+      "otherMachines": false,
       "sessionOnBar": [],
       "panelHidden": [],
       "folded": [],
@@ -229109,6 +232177,7 @@
       "shownWindows": [],
       "showResetTime": false,
       "showBars": true,
+      "otherMachines": false,
       "sessionOnBar": [],
       "panelHidden": [],
       "folded": [],
