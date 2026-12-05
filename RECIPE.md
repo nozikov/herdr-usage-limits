@@ -253,8 +253,12 @@ on the bar and in the panel. The only key it reads is the OpenCode Go key.
   - `helpers/awk/`: the awk programs the helpers run; `json-field.awk` (a
     number after a key, and whether a key is one of a Pi message's own fields)
     is shared by `pi-spend.sh` and `session.sh`.
-  - `helpers/opencode-db.sh session|spend`: reads `opencode.db` read-only
-    through whichever storage adapters its tables call for.
+  - `helpers/opencode-db.sh session|spend|go-key`: reads `opencode.db` read-only
+    through whichever storage adapters its tables call for. `go-key` prints the
+    `opencode-go` credential OpenCode 2 has selected (the active one, else the
+    newest, as OpenCode picks it) when it is a key, and nothing otherwise;
+    `helpers/opencode-go.sh` reads it after the env key and
+    `HERDR_USAGE_OPENCODE_GO_AUTH`, and before `auth.json`.
   - `helpers/session.sh claude|codex|opencode|pi <pid>`: one line of numbers,
     `tokens=N calls=N`, plus `compactions=N` (Claude, OpenCode), `window=N`
     (Codex), `model=<id>` (OpenCode, Pi; only if it matches

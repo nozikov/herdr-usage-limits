@@ -18,6 +18,7 @@ case "$mode" in
     names=ul_spend_
     files=-spend
     ;;
+  go-key) ;;
   *) exit "$NO_READING" ;;
 esac
 
@@ -33,6 +34,13 @@ has_tables() {
     case "$tables" in *,"$table",*) ;; *) return 1 ;; esac
   done
 }
+
+if [ "$mode" = go-key ]; then
+  has_tables credential || exit "$NO_READING"
+  query=$(cat "$adapters/go-key.sql") || exit "$NO_READING"
+  read_only "$query" || exit "$NO_READING"
+  exit 0
+fi
 
 views=
 sessions=
