@@ -37,7 +37,8 @@ no version selector. Schema adapters handle message and compaction differences i
 
 It asks your own `claude` and `codex` CLIs, asks OpenCode's usage endpoint for Go, reads
 OpenCode's local database and Pi's session files, so there is no model usage to pay for.
-The only key it touches is the OpenCode Go key OpenCode or Pi already stores.
+The only credentials it touches are the OpenCode Go key OpenCode or Pi already stores
+and, when there is none, OpenCode's own sign-in.
 
 ## Read the bar
 
@@ -247,8 +248,12 @@ Nothing to set up: install `agy` (1.1.11 or newer), sign in once, and its limits
   in `opencode.db` (read-only, through `sqlite3`), or from the `opencode-go` (or
   `opencode`) entry of `~/.local/share/opencode/auth.json`, `~/.config/opencode/auth.json`
   or `~/.pi/agent/auth.json`, in that order. OpenCode 2 can leave an old key in `auth.json`,
-  which is why its database comes first. OAuth access tokens are not used, as the mod
-  can't refresh them. `HERDR_USAGE_OPENCODE_GO_ORG` adds a workspace header. The key goes to curl on stdin and stays out of `ps` and disk.
+  which is why its database comes first. With no Go key anywhere, it uses the `opencode`
+  sign-in OpenCode 2 has selected in the same database, with that sign-in's workspace: a
+  key, or an OAuth access token with more than 5 minutes left. The mod never refreshes or
+  writes it; OpenCode renews it while you use OpenCode, and until then the block is left
+  out. `HERDR_USAGE_OPENCODE_GO_ORG` sets the workspace header. The key goes to curl on
+  stdin and stays out of `ps` and disk.
   This is the only request the mod makes itself; only percentages and reset times come back.
 - OpenCode's local database, read-only, for today's and seven calendar days' tokens.
   This works for both storage formats, including OpenCode installed through NVM and
@@ -261,7 +266,7 @@ Nothing to set up: install `agy` (1.1.11 or newer), sign in once, and its limits
   Codex's `state_*.sqlite` index read-only for writer-lock lookup and the session picker.
   The picker passes session IDs and titles to the mod; rollout message text stays in
   the helper. `CODEX_HOME` and `CODEX_SQLITE_HOME` are respected.
-- It reads no token or credential file other than the OpenCode Go key above.
+- It reads no token or credential file other than the OpenCode Go key and OpenCode's sign-in above.
 - It reads the focused session's log (`~/.claude/projects/`, `~/.codex/sessions/`), which holds your conversation. `helpers/session.sh` passes on numbers only. `~/.codex/sessions/**/*.jsonl` is also the fallback for Codex's limits.
 - For OpenCode's session it reads OpenCode's database (`$XDG_DATA_HOME/opencode/opencode.db`, by default `~/.local/share/opencode/opencode.db`) with `sqlite3`, read-only. For Pi it reads Pi's session files (`~/.pi/agent/sessions/`): the focused session's, and those written in the last 8 days for the tokens. Both hold your conversation. `helpers/session.sh` and `helpers/pi-spend.sh` pass on only numbers (counts and times) and a model id. It never runs `pi`.
 

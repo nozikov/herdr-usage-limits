@@ -5,7 +5,8 @@ in view: every limit window each one reports (5-hour, weekly, per-model weekly
 such as Fable), with a bar, a pace tick, the percent used and, when it gets
 tight, the time to reset. OpenCode and Pi, which have no limits, show the tokens
 they spent today and over 7 days. Hover it for the details and to choose what shows
-on the bar and in the panel. The only key it reads is the OpenCode Go key.
+on the bar and in the panel. The only credentials it reads are the OpenCode Go
+key and, when there is none, OpenCode's own sign-in.
 
 ![Usage limits](preview.png)
 
@@ -253,12 +254,19 @@ on the bar and in the panel. The only key it reads is the OpenCode Go key.
   - `helpers/awk/`: the awk programs the helpers run; `json-field.awk` (a
     number after a key, and whether a key is one of a Pi message's own fields)
     is shared by `pi-spend.sh` and `session.sh`.
-  - `helpers/opencode-db.sh session|spend|go-key`: reads `opencode.db` read-only
+  - `helpers/opencode-db.sh session|spend|go-key|sign-in`: reads `opencode.db` read-only
     through whichever storage adapters its tables call for. `go-key` prints the
     `opencode-go` credential OpenCode 2 has selected (the active one, else the
     newest, as OpenCode picks it) when it is a key, and nothing otherwise;
     `helpers/opencode-go.sh` reads it after the env key and
-    `HERDR_USAGE_OPENCODE_GO_AUTH`, and before `auth.json`.
+    `HERDR_USAGE_OPENCODE_GO_AUTH`, and before `auth.json`. `sign-in` prints
+    `<key or OAuth access token>|<orgID>` for the `opencode` credential OpenCode
+    has selected, only when its server is OpenCode's Console (the retired
+    `console.opencode.ai` included) and an OAuth token has more than 5 minutes
+    left (`expires` 0 means none, as in OpenCode's `Credential.expiring`); the
+    helper uses it only when no Go key was found. The mod never refreshes it:
+    OpenCode's `opencode api experimental.usage.limits` would, but every call
+    marks the folder it runs in as an active project in OpenCode's list.
   - `helpers/session.sh claude|codex|opencode|pi <pid>`: one line of numbers,
     `tokens=N calls=N`, plus `compactions=N` (Claude, OpenCode), `window=N`
     (Codex), `model=<id>` (OpenCode, Pi; only if it matches
@@ -348,7 +356,8 @@ on the bar and in the panel. The only key it reads is the OpenCode Go key.
   folder and start time, and Codex's open session file. `ps` also lists the
   processes, names and arguments, to count the copies of an agent in a folder;
   that stays on the machine.
-- Reads no token or credential file other than the OpenCode Go key. Reads `~/.codex/sessions/**/*.jsonl`
+- Reads no token or credential file other than the OpenCode Go key and, without
+  one, OpenCode's sign-in. Reads `~/.codex/sessions/**/*.jsonl`
   only as a fallback.
 - Reads the focused session: Claude's and Codex's logs, OpenCode's database
   through `sqlite3`, read-only, and Pi's session files; Pi's files of the last

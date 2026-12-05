@@ -98,3 +98,44 @@ test("opencode-go helper: no key anywhere → exit 127 and no request", () => {
   const r = run(home({ legacyKey: null }));
   assert.deepEqual([r.status, r.stdout, r.sent], [127, "", ""]);
 });
+
+const HOUR_MS = 3600 * 1000;
+const oauth = (expires, metadata = { orgID: "wrk_signed_in", server: "https://opencode.ai/console" }) =>
+  ({ type: "oauth", methodID: "device", access: "signed-in-token", refresh: "r", expires, metadata });
+const signedIn = (value, rows = []) => home({ legacyKey: null, rows: [...rows, { integration: "opencode", value, active: true, created: 50 }] });
+const orgHeader = (r) => /x-opencode-org-id: ([^"]*)"/.exec(r.sent)?.[1] ?? null;
+
+test("opencode-go helper: with no Go key, OpenCode's own sign-in is used with its workspace", () => {
+  const r = run(signedIn(oauth(Date.now() + HOUR_MS)));
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual([bearer(r), orgHeader(r)], ["signed-in-token", "wrk_signed_in"]);
+  assert.equal(bearer(run(signedIn(oauth(0)))), "signed-in-token", "expires 0 means the issuer gave no lifetime");
+  assert.equal(bearer(run(signedIn({ type: "key", key: "console-key" }))), "console-key");
+  const retired = oauth(Date.now() + HOUR_MS, { orgID: "wrk_old", server: "https://console.opencode.ai" });
+  assert.equal(bearer(run(signedIn(retired))), "signed-in-token", "the retired Console host is the same server");
+});
+
+test("opencode-go helper: an expired or soon expiring sign-in is not sent, nor is one for another server", () => {
+  const notSent = [
+    oauth(Date.now() - HOUR_MS),
+    oauth(Date.now() + 60 * 1000),
+    oauth(Date.now() + HOUR_MS, { orgID: "wrk_x", server: "https://console.example.com" }),
+  ];
+  for (const value of notSent) {
+    const r = run(signedIn(value));
+    assert.deepEqual([r.status, r.sent], [127, ""], JSON.stringify(value));
+  }
+  const older = { integration: "opencode", value: { type: "key", key: "unselected" }, active: false, created: 1 };
+  assert.deepEqual(run(signedIn(oauth(Date.now() - HOUR_MS), [older])).status, 127, "an unselected key doesn't stand in");
+});
+
+test("opencode-go helper: a Go key wins over the sign-in, and the workspace setting over the sign-in's", () => {
+  const h = home({ rows: [
+    { integration: "opencode-go", value: keyValue("go-key"), active: true },
+    { integration: "opencode", value: oauth(Date.now() + HOUR_MS), active: true },
+  ] });
+  const r = run(h);
+  assert.deepEqual([bearer(r), orgHeader(r)], ["go-key", null]);
+  const chosen = run(signedIn(oauth(Date.now() + HOUR_MS)), { HERDR_USAGE_OPENCODE_GO_ORG: "wrk_chosen" });
+  assert.deepEqual([bearer(chosen), orgHeader(chosen)], ["signed-in-token", "wrk_chosen"]);
+});

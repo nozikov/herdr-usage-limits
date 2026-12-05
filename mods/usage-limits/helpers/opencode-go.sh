@@ -43,17 +43,22 @@ key=${HERDR_USAGE_OPENCODE_GO_KEY:-}
   "${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json" \
   "$HOME/.config/opencode/auth.json" \
   "$HOME/.pi/agent/auth.json")
+org=${HERDR_USAGE_OPENCODE_GO_ORG:-}
+if [ -z "$key" ]; then
+  signed_in=$(stored sign-in)
+  key=${signed_in%%|*}
+  [ -n "$org" ] || [ -z "$key" ] || org=${signed_in#*|}
+fi
 [ -n "$key" ] || exit "$NOT_INSTALLED"
 case "$key" in
   *[!A-Za-z0-9._-]*) exit "$NOT_INSTALLED" ;;
 esac
 
-org=${HERDR_USAGE_OPENCODE_GO_ORG:-}
 org_header=
 if [ -n "$org" ]; then
   case "$org" in
     *[!A-Za-z0-9._-]*)
-      printf '%s\n' '{"error":{"message":"HERDR_USAGE_OPENCODE_GO_ORG has invalid characters"}}'
+      printf '%s\n' '{"error":{"message":"The OpenCode Go workspace id has invalid characters"}}'
       exit 0
       ;;
   esac
