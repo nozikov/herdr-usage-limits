@@ -100,11 +100,11 @@ After compaction, context is hidden until Codex records fresh token usage.
 The block at the top is the session in the terminal you're focused on, and it changes
 when you switch terminals:
 
-- **Context:** how much of it is filled. Codex shows a percent. Claude Code, OpenCode and Pi show tokens, because their session records don't say how big the window is.
+- **Context:** how much of it is filled. Codex shows a percent. Claude Code, OpenCode, Pi and Antigravity show tokens, because their session records don't say how big the window is.
 - **Calls:** how many messages you've sent.
 - **Compactions:** how many times the conversation was compacted. Claude Code and OpenCode, for now.
 
-For OpenCode and Pi the second line also names the agent and the model: `Pi · demo-model · 2 calls`.
+For OpenCode, Pi and Antigravity the second line also names the agent and the model: `Pi · demo-model · 2 calls`.
 
 ## Choose what the bar shows
 
@@ -145,7 +145,7 @@ remembered across restarts.
   an embedded session. Multiple open rollouts are ambiguous; the mod offers a choice,
   rather than following whichever conversation wrote last. Shared-daemon sessions also
   require a choice. The folder only filters the list; it never selects a conversation.
-- **No session rather than the wrong one.** OpenCode and Pi don't say which session a terminal shows, so the mod ties them by folder and start time, and shows nothing when that isn't certain. With one copy of the agent in the folder, `/new` takes the block away. OpenCode's then stays away until you restart it, as it does after another OpenCode wrote in that folder. Pi's is away whenever another session in the folder was written after the one this Pi started with: after another Pi that has since quit wrote in that folder (it comes back at this Pi's next reply), and after `/new` (until Pi is restarted). Right after OpenCode compacts, the block isn't shown until its next reply, as OpenCode itself has no count then. Two gaps are left: an OpenCode that hasn't sent anything since it started can show a session another short-lived OpenCode wrote in that folder, until its own first message; and with several Pi in one folder, a terminal whose Pi did `/new` keeps showing that terminal's previous session, because nothing on disk tells that apart from another Pi writing.
+- **No session rather than the wrong one.** OpenCode and Pi don't say which session a terminal shows, so the mod ties them by folder and start time, and shows nothing when that isn't certain. With one copy of the agent in the folder, `/new` takes the block away. OpenCode's then stays away until you restart it, as it does after another OpenCode wrote in that folder. Pi's is away whenever another session in the folder was written after the one this Pi started with: after another Pi that has since quit wrote in that folder (it comes back at this Pi's next reply), and after `/new` (until Pi is restarted). Right after OpenCode compacts, the block isn't shown until its next reply, as OpenCode itself has no count then. Antigravity holds its conversation's folder open, so that one is read; when it holds two (or none), nothing is shown. Two gaps are left: an OpenCode that hasn't sent anything since it started can show a session another short-lived OpenCode wrote in that folder, until its own first message; and with several Pi in one folder, a terminal whose Pi did `/new` keeps showing that terminal's previous session, because nothing on disk tells that apart from another Pi writing.
 - **A failing token count says so too.** It keeps its last good numbers, dimmed.
 - **Narrow window?** Bars go first, then labels, then the time on calm windows. Percents and providers stay.
 
@@ -229,9 +229,12 @@ Nothing to set up: install `agy` (1.1.11 or newer), sign in once, and its limits
 - The bar shows Gemini's 5-hour and weekly limits. The panel adds `others`: the Claude
   and GPT models you run inside Antigravity, on Antigravity's quota, not your own Claude
   subscription. They're off the bar by default; tick them in the settings to put them there.
-- Every 5 minutes the mod asks `agy -p "/usage"`, which answers from your account with no
-  prompt sent: no tokens, no conversation. The plan's name isn't in the answer, so the
-  panel shows none. Your plan decides which limits there are: Starter has weekly ones only.
+- Every 5 minutes the mod asks `agy -p "/usage"`, with no prompt sent: no tokens, no
+  conversation. Your plan decides which limits there are: Starter has weekly ones only.
+- For the plan badge (agy 1.5+), on start, on Refresh and hourly, it reopens your oldest
+  saved conversation that no agy has open through `agy acp` and closes it, with no turn:
+  no new conversation, none changed. With no such conversation there's no badge. After an
+  error or a sign-out the badge waits for a fresh ask instead of showing the old plan.
 - Before asking it checks that agy is signed in (`agy models`), because a signed-out agy
   would open its sign-in page in your browser. Signed out, the panel says so instead.
 - Set up the status line hook of an earlier version? Remove `statusLine` from
@@ -260,7 +263,7 @@ Nothing to set up: install `agy` (1.1.11 or newer), sign in once, and its limits
   legacy CLIs without `stats --json`. Only numeric totals reach the mod. If no database
   exists, it falls back to `opencode stats --days 0 --json` and `--days 7 --json`.
   An explicit `HERDR_USAGE_OPENCODE_BIN` override also selects that CLI path.
-- `hc`, to find the agent in the focused terminal, `lsof`, to find Codex's open session file, and `ps` and `lsof`, to find an OpenCode or Pi process's folder and start time. `ps` also lists your processes, to count the copies of that agent in the folder; their names and arguments stay on your machine.
+- `hc`, to find the agent in the focused terminal, `lsof`, to find Codex's open session file and the conversations an Antigravity holds open (read for the session block, never reopened for the plan), and `ps` and `lsof`, to find an OpenCode or Pi process's folder and start time. `ps` also lists your processes, to count the copies of that agent in the folder; their names and arguments stay on your machine.
 - `python3` (standard library only) for Codex session statistics: it inspects the
   terminal process and its children, reads the identified rollout as JSON, and uses
   Codex's `state_*.sqlite` index read-only for writer-lock lookup and the session picker.
@@ -268,7 +271,7 @@ Nothing to set up: install `agy` (1.1.11 or newer), sign in once, and its limits
   the helper. `CODEX_HOME` and `CODEX_SQLITE_HOME` are respected.
 - It reads no token or credential file other than the OpenCode Go key and OpenCode's sign-in above.
 - It reads the focused session's log (`~/.claude/projects/`, `~/.codex/sessions/`), which holds your conversation. `helpers/session.sh` passes on numbers only. `~/.codex/sessions/**/*.jsonl` is also the fallback for Codex's limits.
-- For OpenCode's session it reads OpenCode's database (`$XDG_DATA_HOME/opencode/opencode.db`, by default `~/.local/share/opencode/opencode.db`) with `sqlite3`, read-only. For Pi it reads Pi's session files (`~/.pi/agent/sessions/`): the focused session's, and those written in the last 8 days for the tokens. Both hold your conversation. `helpers/session.sh` and `helpers/pi-spend.sh` pass on only numbers (counts and times) and a model id. It never runs `pi`.
+- For OpenCode's session it reads OpenCode's database (`$XDG_DATA_HOME/opencode/opencode.db`, by default `~/.local/share/opencode/opencode.db`) with `sqlite3`, read-only. For Pi it reads Pi's session files (`~/.pi/agent/sessions/`): the focused session's, and those written in the last 8 days for the tokens. Both hold your conversation. `helpers/session.sh` and `helpers/pi-spend.sh` pass on only numbers (counts and times) and a model id. It never runs `pi`. For Antigravity it reads the focused conversation's `~/.gemini/antigravity-cli/brain/<id>/.system_generated/logs/transcript.jsonl`, which holds your conversation; only numbers and a model id leave `helpers/session.sh`.
 
   OpenCode's storage adapters live in `helpers/opencode/`: `legacy.sql` reads
   `session` / `message` / `part`, and `current.sql` reads `session_v2` / `session_message`.
@@ -282,7 +285,7 @@ Nothing to set up: install `agy` (1.1.11 or newer), sign in once, and its limits
   midnight (today and six previous days), and deduplicate migrated session IDs.
 - It sends no prompt and starts no turn, so it uses no model time.
 - With `claudeAccounts`, each account's `claude` is asked with its own `CLAUDE_CONFIG_DIR`, and the focused session's log is looked up in each account's folder.
-- For Antigravity it runs `agy --version`, `agy models` and `agy -p "/usage"`, with their log sent to a temporary folder that is deleted after. agy keeps its own small state files, as on any run.
+- For Antigravity it runs `agy --version`, `agy models`, `agy -p "/usage"` and (on agy 1.5+, at most hourly unless you Refresh) `agy acp`, with their log sent to a temporary folder that is deleted after. `agy acp` lists your saved conversations' titles there; what reaches the mod is the reopened conversation's reply (its id, models and modes, no titles or messages), and only the plan's name is used. agy keeps its own small state files, as on any run.
 - It changes no Claude Code, Codex, OpenCode, Pi or Antigravity settings.
 
 > [!NOTE]
@@ -291,19 +294,22 @@ Nothing to set up: install `agy` (1.1.11 or newer), sign in once, and its limits
 ## Develop
 
 ```sh
-rsync -a --delete mods/usage-limits/ ~/.config/herdr-app/mods/usage-limits/
 npm test                                    # node --test, no dependencies
-herdr-app check ~/.config/herdr-app/mods/usage-limits
+npm run install-mod                         # copy, check and reload in Herdr
 ```
 
+`npm run install-mod` copies the mod without `test/` into
+`~/.config/herdr-app/mods/usage-limits` (`HERDR_APP_HOME` picks another home), removes
+files the repo no longer has, runs `herdr-app check` on it, then switches the open
+window's layout away and back, since Herdr doesn't hot-reload a mod.
+
 Copy the mod, don't symlink it: Herdr won't load icons through a link that leaves its
-home, so ↻ and ⚙ would be blank. It doesn't hot-reload either: after copying, switch
-layouts away and back (`herdr-app do layout.switch '{"name":"main"}'`, then your layout).
+home, so ↻ and ⚙ would be blank.
 
 [RECIPE.md](RECIPE.md) is the brief to build the mod from scratch. A new provider is
 one file in `providers/` plus its helper; `kind: "spend"` makes it count tokens instead
-of limits. A new agent for "This session" is a mode in `helpers/session.sh` and its
-Herdr name in `SESSION_MODE_BY_APP` in `io/helpers.js`.
+of limits. A new agent for "This session" is a mode in `helpers/session.sh` and a
+row in `lib/session-agents.js`, keyed by its Herdr name.
 
 ## Credits
 

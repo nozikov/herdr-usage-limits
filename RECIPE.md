@@ -67,8 +67,8 @@ key and, when there is none, OpenCode's own sign-in.
   shown, on the bar or in the panel.
 - The panel opens with "This session", for the agent in the focused terminal:
   context (a bar and percent if the window is known, else tokens), calls (the
-  person's messages), compactions and the last one's size. For OpenCode and
-  Pi the second line starts with the agent and its model
+  person's messages), compactions and the last one's size. For OpenCode, Pi
+  and Antigravity the second line starts with the agent and its model
   (`OpenCode · demo-model · 4 calls · 1 compaction`, `Pi · demo-model · 2 calls`);
   Claude's and Codex's stay as they were.
   Nothing else focused, no block.
@@ -101,7 +101,17 @@ key and, when there is none, OpenCode's own sign-in.
 - Not tied to agent status (working, blocked, done, idle): limits are
   per account, not per agent.
 - Fetches each provider on the bar or in the panel at start and every 5 minutes; redraws every
-  minute so countdowns and pace move.
+  minute so countdowns and pace move. A provider with `slowPlan: { args,
+  everyS }` (Antigravity) gets `args` added only on start, on Refresh and when
+  its last plan ask is `everyS` old (`asksSlowPlan` in `fetch-state.js`); the
+  ask is stamped when the report is ok (so all-held or failed asks wait the
+  hour too, not every 5 minutes). Only a fetch that didn't ask carries the
+  previous ok report's plan forward, so the badge doesn't flicker; an ok ask
+  with no plan clears it. Any other outcome (error, unavailable such as signed
+  out, a crashed helper, the CLI gone) clears the stamp, so the next fetch asks
+  again and never reuses a plan from before it, which may be another account's.
+  Refresh pressed while that provider's fetch is running is kept
+  (`forcedNext`) and runs, with the ask, as soon as it finishes.
 - A provider whose CLI isn't installed is left out of the bar, greyed in the
   settings, and re-checked hourly. OpenCode counts as installed when the
   `opencode` CLI is on PATH; Pi when `~/.pi/agent/sessions` exists. One that is
@@ -188,8 +198,12 @@ key and, when there is none, OpenCode's own sign-in.
     `3p-weekly` → `others 5h` `5-hour · others` / `others wk` `Weekly ·
     others`, marked `offBarByDefault`, as any `3p-*` is. In that order; an
     unknown bucket comes after, by id, named from it (`beta-5h` → `beta 5h`,
-    `5-hour · beta`), and one without a number is left out. No plan:
-    the answer holds none. `{"problem"}` from the helper: `old-version` →
+    `5-hour · beta`), and one without a number is left out. Plan from the first
+    line whose `result._meta.antigravity.tier` is an object (the helper's
+    `session/resume` or `session/load` reply; `"Google AI Pro"` → `"Pro"`), or
+    `null` when missing; tier id `free-tier` → `"Free"` whatever the name, and
+    a name ending "for Individuals" → `"Free"` only when there is no id;
+    `slowPlan: { args: ["tier"], everyS: 3600 }`. `{"problem"}` from the helper: `old-version` →
     unavailable, "Needs agy 1.1.11 or newer"; `signed-out` → unavailable, "Sign
     in to agy to see its limits"; `unreachable` → error, "agy couldn't reach
     Antigravity". A `status` other than `SUCCESS` is an error.
@@ -198,8 +212,13 @@ key and, when there is none, OpenCode's own sign-in.
   - `lib/`: pure, tested with `node --test`: `report.js` (shapes below),
     `format.js` (time, colors, pace), `prefs.js` (opt-out lists, flags, panel,
     folds, spend on the bar), `session.js` (session line and block),
-    `session-binding.js` (an explicit Codex choice), `state.js` (next provider
-    state), `fetch-state.js` (what a helper's exit means), `settings.js` (the
+    `session-agents.js` (the agents "This session" reads, by Herdr's
+    `status.app`: the helper's mode, a name for the ones whose line shows the
+    model, `offersPicker` for Codex, `tracksAccount` for Claude Code, which is
+    read without numbers and gets the config dirs; a new agent is one row there
+    and one mode in `session.sh`), `session-binding.js` (an explicit Codex choice), `state.js` (next provider
+    state), `fetch-state.js` (what a helper's exit means, whether a fetch
+    asks the slow plan, the plan kept between asks), `settings.js` (the
     settings rows), `view.js` (segments, panel and bar models, tightest
     window, the spend default, what is fetched, density), `mod.js`.
   - Layers, enforced by eslint: `lib/` and `providers/` import neither the
@@ -245,14 +264,31 @@ key and, when there is none, OpenCode's own sign-in.
     counted. It has no deadline of its own: `io/helpers.js` runs every spend
     helper with a 15 s `exec` timeout.
   - `helpers/agy-limits.sh`: in a temporary folder, stdin closed, one 25 s
-    deadline for all three (under `exec`'s 30 s): `agy --version`, below 1.1.11
+    deadline for all of it (under `exec`'s 30 s): `agy --version`, below 1.1.11
     or unreadable → `{"problem":"old-version"}`; `agy models`, the sign-in
     check, failing with "sign in" → `signed-out`, otherwise → `unreachable`;
     then `agy -p /usage --output-format json`, its JSON line printed as is. A
     hung agy is killed. 127 when agy isn't installed: `agy` (or
-    `HERDR_USAGE_AGY_BIN`) not on PATH and no `~/.local/bin/agy`.
-  - `helpers/awk/`: the awk programs the helpers run; `json-field.awk` (a
-    number after a key, and whether a key is one of a Pi message's own fields)
+    `HERDR_USAGE_AGY_BIN`) not on PATH and no `~/.local/bin/agy`. With `tier`
+    as its argument, after a `SUCCESS` on 1.5.0+, `agy acp`: `initialize`,
+    `session/list`, then the least recently updated conversation no process
+    holds open (`helpers/agy-held-open.sh`, the same `lsof +d brain` as
+    `session.sh`, for any process; no `brain` or no `lsof` → none), opened with
+    `session/resume` (`session/load` if that errors) in its own `cwd` from
+    `session/list` (taken as JSON text, only with no escapes but `\\`; else
+    `$HOME`), and `session/close`d; only that reply line is printed. No such
+    conversation → no tier line. Oldest by `updatedAt` in UTC
+    (`YYYY-MM-DDTHH:MM:SS[.f]Z`, to the second, `LC_ALL=C sort`), then by id;
+    any other form or none goes last (`awk/agy-sessions.awk`). The oldest one
+    is taken because it is the one least likely to be reopened while the
+    helper holds it, and the same one each time while the list is unchanged.
+  - `helpers/agy-held-open.sh <brain> [pid]`: the conversation ids under
+    `brain` that `pid` (or any process) holds open; exit 1 without `lsof`.
+  - `helpers/awk/`: the awk programs the helpers run (`agy-sessions.awk`:
+    `updatedAt id` per `session/list` entry; `acp-reply.awk`: the line whose
+    top-level `id` is the one asked, with `ok` only a `result`); `json-field.awk` (a
+    number after a key, whether a key is one of a Pi message's own fields, and
+    a line's own top-level string or number, the first occurrence at depth 0)
     is shared by `pi-spend.sh` and `session.sh`.
   - `helpers/opencode-db.sh session|spend|go-key|sign-in`: reads `opencode.db` read-only
     through whichever storage adapters its tables call for. `go-key` prints the
@@ -267,9 +303,9 @@ key and, when there is none, OpenCode's own sign-in.
     helper uses it only when no Go key was found. The mod never refreshes it:
     OpenCode's `opencode api experimental.usage.limits` would, but every call
     marks the folder it runs in as an active project in OpenCode's list.
-  - `helpers/session.sh claude|codex|opencode|pi <pid>`: one line of numbers,
+  - `helpers/session.sh claude|codex|opencode|pi|agy <pid>`: one line of numbers,
     `tokens=N calls=N`, plus `compactions=N` (Claude, OpenCode), `window=N`
-    (Codex), `model=<id>` (OpenCode, Pi; only if it matches
+    (Codex), `model=<id>` (OpenCode, Pi, Antigravity; only if it matches
     `[A-Za-z0-9._:/-]+`). Exit 0 with it, 1 when no session is certain; Codex:
     2 with JSON choices (session IDs and titles) when one must be picked, and
     after a pick the mod passes the thread ID and the process identity as
@@ -285,13 +321,20 @@ key and, when there is none, OpenCode's own sign-in.
     (`/home/demo/a:b` is `--home-demo-a-b--`); context = the last reply's
     `input + cacheRead + cacheWrite`, its `usage` and `model` taken only from
     the message's own fields, never from a tool call's arguments.
+    Antigravity: the one `brain/<uuid>` folder the agy process holds open
+    (`lsof +d`), its `.system_generated/logs/transcript.jsonl`; context = the
+    last `PLANNER_RESPONSE`'s `input_tokens + cache_read_tokens`, calls =
+    `USER_INPUT` steps from `USER_EXPLICIT`, the model from that reply, each
+    only a step's own top-level field.
   - Env overrides: `HERDR_USAGE_PI_HOME` (instead of `~/.pi`),
+    `HERDR_USAGE_AGY_HOME` (instead of `~/.gemini/antigravity-cli`),
     `HERDR_USAGE_OPENCODE_DB` (instead of
     `${XDG_DATA_HOME:-~/.local/share}/opencode/opencode.db`),
     `HERDR_USAGE_SQLITE_BIN` (instead of `sqlite3`). Tests replace what is
     looked up about the process: `HERDR_USAGE_PROC_CWD`,
     `HERDR_USAGE_PROC_START` (epoch s) and `HERDR_USAGE_PROC_PEERS` (agents of
-    that name in that folder, itself included).
+    that name in that folder, itself included), `HERDR_USAGE_PROC_OPEN_DIRS`
+    (what `lsof` lists open in agy's `brain`, one path a line).
 - Approach for Claude's `get_usage`: credit to
   [jmalicki/herdr-mod-ai-usage](https://github.com/jmalicki/herdr-mod-ai-usage) (MIT).
 
@@ -307,11 +350,13 @@ key and, when there is none, OpenCode's own sign-in.
   older dated reading (Codex's session log); it becomes `lastGood` only when
   nothing fresher is known.
 - ProviderState: `{ report: Report | null, lastGood: Report | null,
-  installed: true | false | null }`; `report` is null when the CLI isn't
+  installed: true | false | null }`, plus `planAskedAt` (epoch s | null) for a
+  provider with `slowPlan`; `report` is null when the CLI isn't
   installed (`installed: false`) or before the first answer.
 - Session: `{ app, tokens, window | null, calls, compactions | null,
-  last: { trigger, pre, post } | null }`, plus `model: string | null` for
-  OpenCode and Pi, whose block names the agent and its model. `compactions`
+  last: { trigger, pre, post } | null }`, `app` the helper's mode, plus
+  `model: string | null` for OpenCode, Pi and Antigravity, whose block names
+  the agent and its model. `compactions`
   is null where the agent's log isn't known to record them, which is not 0.
 - Claude account provider: Claude's provider plus `configDir`, `args:
   [configDir]` (passed to its helper) and, from the second account, `tag` (the
@@ -332,6 +377,10 @@ key and, when there is none, OpenCode's own sign-in.
   eslint (size and complexity limits, no classes or `this` outside the View,
   the layers), jscpd (no copied code), shellcheck (POSIX `sh`), no comments
   in JS, shell, Python, SQL or awk, file sizes. `npm install` first.
+- `npm run install-mod` (`tools/install-mod.mjs`) mirrors the mod without
+  `test/` into Herdr's home (`HERDR_APP_HOME`, else `~/.config/herdr-app`),
+  runs `herdr-app check` on it, and switches the window's layout away and
+  back to reload it.
 - CI runs the same `npm test` (`.github/workflows/tests.yml`) on Linux and
   macOS, one workflow each (`linux.yml`, `macos.yml`, so each has its README
   badge), for every pull request and every push to `main`; a pull request
@@ -353,14 +402,16 @@ key and, when there is none, OpenCode's own sign-in.
   Their reply holds counts, costs, model and tool names, no message text; it
   reaches the mod whole, and the mod uses the token numbers only.
 - Runs `hc`, `ps` and `lsof` to find the agent in the focused terminal, its
-  folder and start time, and Codex's open session file. `ps` also lists the
+  folder and start time, Codex's open session file and the conversation
+  folder agy holds open. `ps` also lists the
   processes, names and arguments, to count the copies of an agent in a folder;
   that stays on the machine.
 - Reads no token or credential file other than the OpenCode Go key and, without
   one, OpenCode's sign-in. Reads `~/.codex/sessions/**/*.jsonl`
   only as a fallback.
 - Reads the focused session: Claude's and Codex's logs, OpenCode's database
-  through `sqlite3`, read-only, and Pi's session files; Pi's files of the last
+  through `sqlite3`, read-only, Pi's session files and Antigravity's
+  `transcript.jsonl`; Pi's files of the last
   8 days for its tokens. All of them hold the conversation. Only numbers
   (counts and times) and a model id leave `session.sh` and `pi-spend.sh`,
   except Codex's session picker, which passes session IDs and titles (never
@@ -368,10 +419,14 @@ key and, when there is none, OpenCode's own sign-in.
   `opencode stats`' reply reaches the mod whole (counts, costs, model and tool
   names, dates; no message text), and the mod uses its token numbers. Never
   runs `pi`.
-- Antigravity: `agy-limits.sh` runs `agy models` and `agy -p /usage`, a
-  read-only slash command agy answers itself: 0 tokens, no conversation. Only
-  percentages and reset times are used. `--log-file` keeps agy from adding a
-  log of its own each time.
+- Antigravity: `agy-limits.sh` runs `agy models`, `agy -p /usage` (a read-only
+  slash command agy answers itself: 0 tokens, no conversation) and, on agy 1.5+,
+  on start, on Refresh and hourly, `agy acp` (`initialize` / `session/list` /
+  `session/resume` of an idle saved conversation / `session/close`: 0 turns,
+  no conversation created, its `.db` and `brain/<id>` unchanged) for the plan
+  tier. `session/list`'s titles and the `session/load` fallback's replayed
+  history stay in the helper's temporary folder. Only percentages, reset times
+  and the plan name are used. `--log-file` keeps agy from adding a log of its own each time.
 - Sends no prompt and starts no turn: no model usage.
 - Changes no Claude Code, Codex, OpenCode or Pi settings.
 
@@ -381,7 +436,7 @@ key and, when there is none, OpenCode's own sign-in.
   update changes it, Claude shows `!` with the error instead of numbers.
 - `svg()` and `image()` don't follow a symlink out of Herdr's home: icons of a
   symlinked mod draw blank, with no error in `herdr-app status`. Install by
-  copying.
+  copying (`npm run install-mod`).
 - A `HoverCard` sits above overlays and can't be closed from a script, so an
   overlay opened from it ends up underneath: keep settings inside it. It doesn't
   report closing either: `panelOnEnter` works that out when the pointer returns.
@@ -389,6 +444,14 @@ key and, when there is none, OpenCode's own sign-in.
   agents can share one). `hc get <terminal>` gives `foreground.pid`. Claude:
   `~/.claude/sessions/<pid>.json` has the `sessionId`. Codex: a child
   `app-server` of that pid holds the `rollout-*.jsonl` open (`lsof`).
+- Antigravity: Herdr names it `antigravity`, `foreground.pid` is `agy`
+  itself, and it holds `brain/` and its conversation's `brain/<uuid>` open
+  (switching on `/new` and `/resume`). Exactly one such folder is read; none,
+  or two (a subagent's conversation can't be told apart), gives no session,
+  never the newest folder. One with no transcript yet is none, not another's.
+  `lsof` exits 1 here with the right listing: its output is used, not its
+  status. No checkpoint or compaction step was seen in real transcripts, so
+  compactions are left out rather than shown as 0; its log has no window.
 - OpenCode and Pi hold no session file open, and Herdr doesn't say which
   session a terminal shows, so the tie is the process's folder
   (`/proc/<pid>/cwd`, else `lsof`) and start time (`ps -o etime=`), never the
@@ -486,7 +549,7 @@ key and, when there is none, OpenCode's own sign-in.
 - Herdr starts programs with your login environment; the CLIs must be on
   that PATH (or use the env overrides).
 - Herdr doesn't hot-reload a mod folder that is a symlink; switch layouts
-  away and back after editing.
+  away and back after editing (`npm run install-mod` does).
 - macOS and Linux only (`sh`). Local machine only. One Codex account; Claude
   can have several through `claudeAccounts`.
 - On macOS Claude Code names its keychain entry after `CLAUDE_CONFIG_DIR` when
@@ -503,6 +566,16 @@ key and, when there is none, OpenCode's own sign-in.
   before `agy models`, which fails at once without opening anything.
 - Before 1.1.11 `agy -p /usage` is an ordinary prompt and spends quota: never
   send it to an agy whose version wasn't checked.
+- The tier is only in the reply to opening a session (`_meta.antigravity.tier`);
+  `initialize` has `tier: true`, a capability flag, and `agy usage --json`,
+  `agy models` and `session/list` have none. `session/new` saves an empty
+  "(untitled)" conversation (~420 KB, `conversations/<id>.db` and `brain/<id>/`)
+  every time, `session/close` or not: never send it. `session/resume` of an
+  existing one changes neither (checked on 1.5.26); of an unknown id it errors
+  with no tier. An agy holds its conversation's `brain/<id>` open: never
+  resume that one. Each View fetches on its own start and Refresh, so with several
+  bars at once their helpers can resume the same oldest conversation together
+  (each only reads it; two at once not checked).
 - `--print-timeout` doesn't bound agy's wait for a sign-in: the helper's own
   deadline does.
 - Checked on agy 1.5.17 with the Starter plan, which has weekly buckets only;
@@ -520,10 +593,10 @@ key and, when there is none, OpenCode's own sign-in.
   leaves no `claude` process behind; `sh helpers/codex-limits.sh` prints an
   `"id":2` line in ~1–2 s.
 - `sh helpers/opencode-spend.sh` and `sh helpers/pi-spend.sh` print within a
-  few seconds; `sh helpers/session.sh opencode|pi <pid>` gives the same context
+  few seconds; `sh helpers/session.sh opencode|pi|agy <pid>` gives the same context
   as the agent's own screen (Pi's footer a little higher, see above), and as
   many calls as the messages you sent in that session: count them yourself,
-  neither agent shows the number.
+  none of them shows the number.
 - The bar shows the same numbers as Claude Code's `/usage` and Codex's
   `/status`.
 - Hovering opens the panel above the bar and moving onto it keeps it open.

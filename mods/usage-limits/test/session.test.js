@@ -105,3 +105,12 @@ test("pi: a model id the helper would never print is not shown", () => {
   assert.equal(AGENT_NAMES.pi, "Pi");
   assert.equal(AGENT_NAMES.opencode, "OpenCode");
 });
+
+test("antigravity: who names the agent and the model, plain tokens with no window, no compaction number", () => {
+  const s = parseSession("tokens=344527 calls=12 model=gemini-4-carbon-high\n", "agy");
+  assert.deepEqual(s, { app: "agy", tokens: 344527, window: null, calls: 12, compactions: null, last: null, model: "gemini-4-carbon-high" });
+  const v = sessionView(s, "p");
+  assert.equal(v.who, "Antigravity · gemini-4-carbon-high");
+  assert.deepEqual([v.context.text, v.context.fill, v.compactions], ["345k", null, null]);
+  assert.equal(AGENT_NAMES.agy, "Antigravity");
+});

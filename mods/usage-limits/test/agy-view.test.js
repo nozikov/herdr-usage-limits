@@ -10,7 +10,11 @@ import { NOW } from "./_util.js";
 const LATER = new Date((NOW + 3 * 86400) * 1000).toISOString();
 const bucket = (id, remaining) => ({ id, remaining_fraction: remaining, reset_time: LATER });
 const BUCKETS = [bucket("gemini-5h", 0.9), bucket("gemini-weekly", 0.4), bucket("3p-5h", 0.5), bucket("3p-weekly", 1)];
-const reading = (at = NOW - 300) => agy.parse(JSON.stringify({ status: "SUCCESS", command: { data: { groups: [{ buckets: BUCKETS }] } } }), at);
+const ACP_TIER = JSON.stringify({ jsonrpc: "2.0", id: 2, result: { sessionId: "s1", _meta: { antigravity: { tier: { name: "Google AI Pro", id: "g1-pro-tier" } } } } });
+const reading = (at = NOW - 300, withTier = true) => {
+  const usage = JSON.stringify({ status: "SUCCESS", command: { data: { groups: [{ buckets: BUCKETS }] } } });
+  return agy.parse(withTier ? `${usage}\n${ACP_TIER}` : usage, at);
+};
 const signedOut = () => agy.parse(JSON.stringify({ problem: "signed-out" }), NOW);
 const gone = { report: null, lastGood: null, installed: false };
 const STATES = (report = reading()) => ({
@@ -44,10 +48,11 @@ test("settings: every window listed, the others' boxes unticked until ticked, an
   assert.equal(agyRow(toggleWindow(DEFAULTS, "agy", "3p-weekly", true)).windows[3].on, true);
 });
 
-test("panel: every window, the others' too, with the reading's age and no plan", () => {
+test("panel: every window, the others' too, with the plan badge and the reading's age", () => {
   const g = cardModel(STATES(), NOW, PROVIDERS, DEFAULTS).groups.find((x) => x.providerId === "agy");
-  assert.deepEqual([g.plan, g.status, g.dim], [null, "updated 5 min ago", false]);
+  assert.deepEqual([g.plan, g.status, g.dim], ["Pro", "updated 5 min ago", false]);
   assert.deepEqual(g.rows.map((r) => [r.long, r.percent]), [["5-hour", "10%"], ["Weekly", "60%"], ["5-hour · others", "50%"], ["Weekly · others", "0%"]]);
+  assert.equal(cardModel(STATES(reading(NOW - 300, false)), NOW, PROVIDERS, DEFAULTS).groups.find((x) => x.providerId === "agy").plan, null);
 });
 
 test("an old reading is dimmed on the bar and in the panel", () => {

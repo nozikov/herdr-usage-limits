@@ -1,9 +1,13 @@
 {
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "test": "node --test \"mods/*/test/*.test.js\" && node --test \"test/quality/*.test.js\"",
-    "lint": "eslint ."
+    "test": "node --test \"mods/*/test/*.test.js\" \"test/*.test.js\" && node --test \"test/quality/*.test.js\"",
+    "lint": "eslint .",
+    "install-mod": "node tools/install-mod.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

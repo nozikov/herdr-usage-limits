@@ -34,6 +34,7 @@ const ALL_OK = {
 };
 
 const AGY_NOT_INSTALLED = { "agy-limits.sh": missing };
+const AGY_TIER = JSON.stringify({ jsonrpc: "2.0", result: { sessionId: "s1", _meta: { antigravity: { tier: { name: "Google AI Pro", id: "g1-pro-tier" } } } }, id: 3 });
 
 function answering(helpers, terminal = null) {
   const known = { ...AGY_NOT_INSTALLED, ...helpers };
@@ -217,11 +218,24 @@ const SCENARIOS = {
     return s.frames;
   },
 
+  async antigravitySession() {
+    const agySession = (args) => ok(args[1] === "agy" ? "tokens=344527 calls=12 model=gemini-4-carbon-high" : "");
+    const s = session({
+      helpers: { ...ALL_OK, "session.sh": agySession },
+      terminal: { status: { app: "antigravity" }, foreground: { pid: 63 }, cwd: "/work/agy" },
+      props: { sessionOnBar: ["context", "calls"] },
+    });
+    s.start();
+    await s.frame("first render");
+    await s.frame("session read: Antigravity and its model, plain tokens");
+    return s.frames;
+  },
+
   async antigravity() {
     const bucket = (id, remaining) => ({ id, remaining_fraction: remaining, reset_time: "2026-11-06T08:00:00Z" });
     const buckets = [bucket("gemini-5h", 0.6), bucket("gemini-weekly", 0.2), bucket("3p-5h", 0.95), bucket("3p-weekly", 0.7)];
-    const agyReply = JSON.stringify({ status: "SUCCESS", command: { data: { groups: [{ buckets }] } } });
-    const s = session({ helpers: { ...ALL_OK, "agy-limits.sh": () => ok(agyReply) } });
+    const usage = JSON.stringify({ status: "SUCCESS", command: { data: { groups: [{ buckets }] } } });
+    const s = session({ helpers: { ...ALL_OK, "agy-limits.sh": () => ok(`${usage}\n${AGY_TIER}`) } });
     s.start();
     await s.frame("first render: Gemini's windows on the bar, the others' only in the panel");
     await throughWidthsToSettings(s, [2000]);
@@ -258,5 +272,70 @@ test("props.border false drops the line above the bar, for a layout whose status
     s.start();
     await s.frame("drawn");
     assert.equal(lined(s.frames[0].tree), want, JSON.stringify(props));
+  }
+});
+
+test("Antigravity's plan is asked on start, on Refresh and once an hour; the 5-minute fetches run /usage only and keep the plan", async () => {
+  let at = CLOCK_MS;
+  Date.now = () => at;
+  try {
+    const asked = [];
+    const agyLimits = (args) => {
+      asked.push(args.slice(1));
+      return ok(args.includes("tier") ? `${read("agy-usage.json")}\n${AGY_TIER}` : read("agy-usage.json"));
+    };
+    const s = session({ helpers: { ...ALL_OK, "agy-limits.sh": agyLimits } });
+    const plan = () => host.shared["usage-limits.state"].agy.report.plan;
+    const minutesLater = async (minutes) => {
+      at += minutes * 60 * 1000;
+      s.cx.timers[0][1](s.cx);
+      await s.frame(`${minutes} min later`);
+    };
+    s.start();
+    await s.frame("start");
+    assert.deepEqual([asked, plan()], [[["tier"]], "Pro"]);
+    await minutesLater(5);
+    await minutesLater(50);
+    assert.deepEqual([asked.slice(1), plan()], [[[], []], "Pro"], "no flicker: the plan stays");
+    await minutesLater(5);
+    assert.deepEqual(asked[3], ["tier"], "an hour after the last ask");
+    host.shared["usage-limits.refresh"] = at;
+    await s.frame("refresh");
+    assert.deepEqual([asked[4], plan()], [["tier"], "Pro"]);
+  } finally {
+    Date.now = () => CLOCK_MS;
+  }
+});
+
+test("Refresh pressed while Antigravity's fetch is running is not dropped: a fetch with the plan ask follows it", async () => {
+  let at = CLOCK_MS;
+  Date.now = () => at;
+  try {
+    const asked = [];
+    let refreshMidway = false;
+    const s = session({
+      helpers: {
+        ...ALL_OK,
+        "agy-limits.sh": (args) => {
+          asked.push(args.slice(1));
+          if (refreshMidway) {
+            refreshMidway = false;
+            host.shared["usage-limits.refresh"] = at;
+            s.view.render(s.cx);
+          }
+          return ok(args.includes("tier") ? `${read("agy-usage.json")}\n${AGY_TIER}` : read("agy-usage.json"));
+        },
+      },
+    });
+    s.start();
+    await s.frame("start");
+    at += 5 * 60 * 1000;
+    refreshMidway = true;
+    s.cx.timers[0][1](s.cx);
+    await s.frame("5 min later, Refresh during the fetch");
+    assert.deepEqual(asked, [["tier"], [], ["tier"]]);
+    assert.equal(host.shared["usage-limits.state"].agy.planAskedAt, Math.floor(at / 1000));
+  } finally {
+    Date.now = () => CLOCK_MS;
   }
 });
