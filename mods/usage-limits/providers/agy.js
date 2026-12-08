@@ -17,6 +17,11 @@ const THIRD_PARTY = "3p";
 const THIRD_PARTY_NAME = "others";
 const SPANS = { "5h": { short: "5h", long: "5-hour", durationSec: 5 * HOUR_S }, weekly: { short: "wk", long: "Weekly", durationSec: WEEK_S } };
 const ORDER = ["gemini-5h", "gemini-weekly", "3p-5h", "3p-weekly"];
+const FREE_PLAN = "Free";
+const FREE_TIER_ID = "free-tier";
+const PLAN_PREFIX = /^(?:Google AI|Gemini(?: Code Assist)?|Antigravity)\s+/i;
+const PLAN_SUFFIX = /\s+(?:Quota|Tier|Plan)$/i;
+const INDIVIDUALS = /\bfor individuals$/i;
 
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const usedPercent = (b) => (1 - b.remaining_fraction) * 100;
@@ -52,15 +57,28 @@ const rank = (key) => (ORDER.includes(key) ? ORDER.indexOf(key) : ORDER.length);
 const byRank = (a, b) => rank(a.id) - rank(b.id) || a.id.localeCompare(b.id);
 
 const bucketsOf = (reply) => listOf(reply.command?.data?.groups).flatMap((g) => listOf(g?.buckets));
+const tierOf = (lines) => lines.map((m) => m.result?._meta?.antigravity?.tier).find(isObject);
+
+const hasId = (tier) => typeof tier.id === "string" && tier.id !== "";
+
+function planOf(tier) {
+  if (!isObject(tier)) return null;
+  if (tier.id === FREE_TIER_ID) return FREE_PLAN;
+  const raw = typeof tier.name === "string" ? tier.name.trim() : "";
+  if (!raw) return null;
+  if (!hasId(tier) && INDIVIDUALS.test(raw)) return FREE_PLAN;
+  return raw.replace(PLAN_PREFIX, "").replace(PLAN_SUFFIX, "").trim() || raw;
+}
 
 export function parse(text, now) {
-  const reply = jsonLines(text).find((m) => m.problem || m.status);
+  const lines = jsonLines(text);
+  const reply = lines.find((m) => m.problem || m.status);
   if (!reply) return errorReport(SOURCE, NO_REPLY, now);
   if (reply.problem) return PROBLEMS[reply.problem]?.(now) ?? errorReport(SOURCE, NO_REPLY, now);
   if (reply.status !== "SUCCESS") return errorReport(SOURCE, USAGE_FAILED, now);
   const windows = bucketsOf(reply).filter(hasReading).sort(byRank).map(windowFrom);
   if (windows.length === 0) return unavailableReport(SOURCE, NO_LIMITS, now);
-  return okReport(SOURCE, now, windows);
+  return okReport(SOURCE, now, windows, planOf(tierOf(lines)));
 }
 
 export default {
@@ -68,5 +86,6 @@ export default {
   name: "Antigravity",
   icon: "icons/antigravity.svg",
   helper: "helpers/agy-limits.sh",
+  slowPlan: { args: ["tier"], everyS: HOUR_S },
   parse,
 };
