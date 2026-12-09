@@ -31507,22 +31507,6 @@
              "children": [
               "Read agents on other machines"
              ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
-             ]
             }
            ]
           },
@@ -35425,22 +35409,6 @@
              "children": [
               "Read agents on other machines"
              ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
-             ]
             }
            ]
           },
@@ -39232,22 +39200,6 @@
              "children": [
               "Read agents on other machines"
              ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
-             ]
             }
            ]
           },
@@ -43006,22 +42958,6 @@
              ],
              "children": [
               "Read agents on other machines"
-             ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
              ]
             }
            ]
@@ -46874,22 +46810,6 @@
              ],
              "children": [
               "Read agents on other machines"
-             ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
              ]
             }
            ]
@@ -50794,22 +50714,6 @@
              ],
              "children": [
               "Read agents on other machines"
-             ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
              ]
             }
            ]
@@ -54767,22 +54671,6 @@
              "children": [
               "Read agents on other machines"
              ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
-             ]
             }
            ]
           },
@@ -58714,22 +58602,6 @@
              ],
              "children": [
               "Read agents on other machines"
-             ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
              ]
             }
            ]
@@ -63268,22 +63140,6 @@
              "children": [
               "Read agents on other machines"
              ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
-             ]
             }
            ]
           },
@@ -67240,22 +67096,6 @@
              "children": [
               "Read agents on other machines"
              ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
-             ]
             }
            ]
           },
@@ -71211,22 +71051,6 @@
              ],
              "children": [
               "Read agents on other machines"
-             ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
              ]
             }
            ]
@@ -75301,22 +75125,6 @@
              ],
              "children": [
               "Read agents on other machines"
-             ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
              ]
             }
            ]
@@ -79393,22 +79201,6 @@
              ],
              "children": [
               "Read agents on other machines"
-             ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
              ]
             }
            ]
@@ -83513,22 +83305,6 @@
              ],
              "children": [
               "Read agents on other machines"
-             ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
              ]
             }
            ]
@@ -109941,22 +109717,6 @@
              ],
              "children": [
               "Read agents on other machines"
-             ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
              ]
             }
            ]
@@ -140298,22 +140058,6 @@
              "children": [
               "Read agents on other machines"
              ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
-             ]
             }
            ]
           },
@@ -143109,22 +142853,6 @@
              "children": [
               "Read agents on other machines"
              ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
-             ]
             }
            ]
           },
@@ -145735,22 +145463,6 @@
              ],
              "children": [
               "Read agents on other machines"
-             ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
              ]
             }
            ]
@@ -150910,22 +150622,6 @@
              "children": [
               "Read agents on other machines"
              ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
-             ]
             }
            ]
           },
@@ -153915,22 +153611,6 @@
              ],
              "children": [
               "Read agents on other machines"
-             ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
              ]
             }
            ]
@@ -191286,22 +190966,6 @@
              ],
              "children": [
               "Read agents on other machines"
-             ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
              ]
             }
            ]
@@ -228729,22 +228393,6 @@
              "children": [
               "Read agents on other machines"
              ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
-             ]
             }
            ]
           },
@@ -234319,22 +233967,6 @@
              ],
              "children": [
               "Read agents on other machines"
-             ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
              ]
             }
            ]
@@ -240077,22 +239709,6 @@
              ],
              "children": [
               "Read agents on other machines"
-             ]
-            },
-            {
-             "kind": "div",
-             "args": [],
-             "style": [
-              [
-               "text_color",
-               "theme.dim"
-              ],
-              [
-               "truncate"
-              ]
-             ],
-             "children": [
-              "copies helpers/ to ~/.cache there"
              ]
             }
            ]
