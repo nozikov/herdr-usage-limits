@@ -6,6 +6,7 @@ const normalize = (p) => ({
   shownWindows: listOf(p, "shownWindows"),
   showResetTime: p?.showResetTime === true,
   showBars: p?.showBars !== false,
+  otherMachines: p?.otherMachines === true,
   sessionOnBar: listOf(p, "sessionOnBar"),
   panelHidden: listOf(p, "panelHidden"),
   folded: listOf(p, "folded"),
@@ -43,6 +44,10 @@ export function toggleShowResetTime(prefs) {
 
 export function toggleShowBars(prefs) {
   return { ...normalize(prefs), showBars: !prefs.showBars };
+}
+
+export function toggleOtherMachines(prefs) {
+  return { ...normalize(prefs), otherMachines: !prefs.otherMachines };
 }
 
 export const isOnBar = (prefs, row) => prefs.sessionOnBar.includes(row);

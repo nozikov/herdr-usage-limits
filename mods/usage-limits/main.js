@@ -2,7 +2,7 @@ import { View } from "gpui-kit";
 import { focused, theme, props, shared, setShared } from "herdr";
 import { activeAccountId, claudeConfigDirs, marksActiveAccount, providersFor } from "./providers/index.js";
 import { KEY_PREFS, KEY_REFRESH, KEY_STATE, nowS, refreshCooling, states, viewActions } from "./actions.js";
-import { runProviderHelper, readTerminalSession } from "./io/helpers.js";
+import { readTerminalSession, readyOtherMachines, runProviderHelper } from "./io/helpers.js";
 import { PANEL, barModel, cardModel, chooseDensity, sessionNumbersWidth, wanted } from "./lib/view.js";
 import { effectivePrefs, inPanel } from "./lib/prefs.js";
 import { sessionOnBar, sessionView } from "./lib/session.js";
@@ -65,7 +65,7 @@ export default class UsageLimits extends View {
     cx.spawn(async (later) => {
       const prev = states()[p.id] ?? NEVER_FETCHED;
       const withPlan = asksSlowPlan(p, prev, nowS(), forced);
-      const next = await runProviderHelper(p, withPlan).then((r) => fetchedState(prev, p, r, nowS(), withPlan)).catch((e) => crashedState(prev, p, e, nowS()));
+      const next = await runProviderHelper(p, withPlan, { otherMachines: this.prefs().otherMachines }).then((r) => fetchedState(prev, p, r, nowS(), withPlan)).catch((e) => crashedState(prev, p, e, nowS()));
       this.fetching[p.id] = false;
       setShared(KEY_STATE, { ...states(), [p.id]: next });
       if (this.forcedNext[p.id]) {
@@ -91,7 +91,7 @@ export default class UsageLimits extends View {
     if (!terminal) return this.forgetSession();
     this.sessionBusy = true;
     cx.spawn(async (later) => {
-      const read = await readTerminalSession(terminal, { claudeDirs: claudeConfigDirs(this.providers), numbers });
+      const read = await readTerminalSession(terminal, { claudeDirs: claudeConfigDirs(this.providers), numbers, otherMachines: this.prefs().otherMachines });
       this.sessionBusy = false;
       if (terminal !== this.terminal || sessionRevision !== this.sessionRevision) return this.readSession(later);
       const keep = sessionWanted(this.prefs());
@@ -128,6 +128,15 @@ export default class UsageLimits extends View {
     for (const p of want) this.fetch(p, cx, true);
   }
 
+  fetchMissingOnceMachinesConnect(cx, prefs) {
+    const ready = prefs.otherMachines ? readyOtherMachines() : "";
+    const before = this.readyMachines;
+    this.readyMachines = ready;
+    if (ready === "" || ready === before) return;
+    const st = states();
+    for (const p of this.providers) if (st[p.id]?.installed === false && p.kind !== "spend" && wanted(prefs, p, st, this.providers)) this.fetch(p, cx);
+  }
+
   drawPanel(t, prefs) {
     const st = states();
     const panel = cardModel(st, nowS(), this.providers, prefs, this.activeAccount);
@@ -145,6 +154,7 @@ export default class UsageLimits extends View {
     const prefs = this.prefs();
     this.followFocus(cx, prefs);
     this.fetchNewlyWanted(cx, prefs);
+    this.fetchMissingOnceMachinesConnect(cx, prefs);
     const t = theme();
     const model = barModel(states(), prefs, nowS(), this.providers, this.activeAccount);
     const numbers = sessionOnBar(this.session?.data, prefs);

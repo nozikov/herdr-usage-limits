@@ -86,6 +86,7 @@ export function settingsPanel(canGoBack, states, panel) {
     .child(rule(t))
     .child(check({ id: "opt-reset-time", on: prefs.showResetTime, label: [text("Always show time to reset", t.foreground)], onToggle: act.toggleResetTime }, t))
     .child(check({ id: "opt-bars", on: prefs.showBars, label: [text("Show bars", t.foreground)], onToggle: act.toggleBars }, t))
+    .child(check({ id: "opt-other-machines", on: prefs.otherMachines, label: [text("Read agents on other machines", t.foreground)], onToggle: act.toggleOtherMachines }, t))
     .child(rule(t))
     .child(sessionChecks(prefs, act, t))
     .child(div().text_size(10.5).text_color(t.dim).child(DATA_NOTE));

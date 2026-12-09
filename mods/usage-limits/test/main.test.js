@@ -339,3 +339,42 @@ test("Refresh pressed while Antigravity's fetch is running is not dropped: a fet
     Date.now = () => CLOCK_MS;
   }
 });
+
+test("other machines: once a machine has connected, a CLI seen as not installed is asked again", async () => {
+  const s = session({
+    helpers: { ...ALL_OK, "codex-limits.sh": () => missing() },
+    shared: { "usage-limits.prefs": { otherMachines: true }, "usage-limits.state": { codex: { installed: false, lastGood: null, report: null } } },
+  });
+  const askedCodex = () => s.frames.at(-1).execs.filter(([, args]) => (args ?? []).some((a) => String(a).endsWith("/codex-limits.sh"))).length;
+  s.start();
+  await s.frame("started");
+  host.machines = [{ name: "vps", layout: "loading" }];
+  await s.frame("vps connecting");
+  assert.equal(askedCodex(), 0, "a machine still connecting is not asked");
+  host.machines = [{ name: "vps", layout: "ready" }];
+  await s.frame("vps ready");
+  assert.ok(askedCodex() > 0, "codex is asked again once vps is ready");
+  await s.frame("nothing changed");
+  assert.equal(askedCodex(), 0);
+});
+
+test("other machines: a CLI off the bar and out of the panel is never asked again, and turning the setting back on asks the others", async () => {
+  const notInstalled = { installed: false, lastGood: null, report: null };
+  const s = session({
+    helpers: { ...ALL_OK, "codex-limits.sh": () => missing(), "agy-limits.sh": () => missing() },
+    shared: { "usage-limits.prefs": { otherMachines: true, hidden: ["agy"], panelHidden: ["agy"] }, "usage-limits.state": { codex: notInstalled, agy: notInstalled } },
+  });
+  const asked = (helper) => s.frames.at(-1).execs.filter(([, args]) => (args ?? []).some((a) => String(a).endsWith(`/${helper}`))).length;
+  host.machines = [{ name: "vps", layout: "ready" }];
+  s.start();
+  await s.frame("started with vps ready");
+  assert.equal(asked("agy-limits.sh"), 0, "an unwanted provider is not asked");
+
+  host.shared["usage-limits.prefs"] = { otherMachines: false, hidden: ["agy"], panelHidden: ["agy"] };
+  await s.frame("setting off");
+  assert.equal(asked("codex-limits.sh"), 0);
+  host.shared["usage-limits.prefs"] = { otherMachines: true, hidden: ["agy"], panelHidden: ["agy"] };
+  await s.frame("setting back on");
+  assert.ok(asked("codex-limits.sh") > 0, "turning the setting on asks codex again");
+  assert.equal(asked("agy-limits.sh"), 0, "still not the unwanted one");
+});
