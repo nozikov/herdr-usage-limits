@@ -33,7 +33,9 @@ export const COPY_HELPERS_ONCE_PER_VERSION = [
   '  mkdir -p "$tmp" && printf %s "$2" | base64 -d | tar xzf - -C "$tmp" 2>/dev/null && [ -f "$tmp/helpers/session.sh" ] && { [ -e "$d" ] || mv "$tmp" "$d"; }',
   '  rm -rf "$tmp"',
   "fi",
-  '[ -f "$d/helpers/session.sh" ] && printf %s "$d"',
+  '[ -f "$d/helpers/session.sh" ] || exit 1',
+  'for old in "$HOME/.cache/herdr-usage-limits"/*; do [ "$old" = "$d" ] || rm -rf "$old"; done',
+  'printf %s "$d"',
 ].join("\n");
 
 let bundle = null;
@@ -79,26 +81,23 @@ export const readyOtherMachines = () => remoteMachines().join(",");
 
 const machineWhereProviderAnswered = {};
 
+// The machine that answered last time goes first; one that stops answering is forgotten.
 async function firstRemoteWithIt(p, args, opts, local) {
-  for (const m of remoteMachines()) {
+  const ready = remoteMachines();
+  const known = machineWhereProviderAnswered[p.id];
+  const order = known && ready.includes(known) ? [known, ...ready.filter((m) => m !== known)] : ready;
+  for (const m of order) {
     const r = await runHelper(m, p.helper, args, opts).catch(() => null);
     if (r && r.code !== NOT_INSTALLED) {
       machineWhereProviderAnswered[p.id] = m;
       return r;
     }
   }
+  delete machineWhereProviderAnswered[p.id];
   return local;
 }
 
 export function runProviderHelper(p, withPlan = false, { otherMachines = false } = {}) {
-  const where = otherMachines ? machineWhereProviderAnswered[p.id] : null;
-  if (where) {
-    const retry = () => {
-      delete machineWhereProviderAnswered[p.id];
-      return runProviderHelper(p, withPlan, { otherMachines });
-    };
-    return runHelper(where, p.helper, helperArgs(p, withPlan)).then((r) => (r.code === NOT_INSTALLED ? retry() : r), retry);
-  }
   const args = [helperPath(p.helper), ...helperArgs(p, withPlan)];
   const spend = p.kind === "spend";
   const ran = spend ? runSh(args, { timeout: SPEND_HELPER_DEADLINE_MS }) : runSh(args);

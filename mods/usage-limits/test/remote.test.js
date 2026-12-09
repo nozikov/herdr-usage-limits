@@ -2,7 +2,7 @@ import "./stubs/hooks.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { host, resetHost } from "./stubs/host.mjs";
@@ -48,7 +48,7 @@ test("provider: installed here → runs here and never touches another machine",
   host.machines = [{ name: null, layout: "ready" }, { name: "vps", layout: "ready" }];
   fakeMachines({ local: { "codex-limits.sh": () => ({ code: 0, stdout: "here" }) } });
   const { runProviderHelper } = await freshHelpersModule();
-  assert.equal((await runProviderHelper(CODEX, ON)).stdout, "here");
+  assert.equal((await runProviderHelper(CODEX, false, ON)).stdout, "here");
   assert.equal(remoteRuns().length, 0);
   assert.equal(copies().length, 0);
 });
@@ -62,15 +62,49 @@ test("provider: not installed here → the first connected machine that has it a
   ];
   fakeMachines({ remote: { "codex-limits.sh": () => ({ code: 0, stdout: "from vps" }) } });
   const { runProviderHelper } = await freshHelpersModule();
-  assert.equal((await runProviderHelper(CODEX, ON)).stdout, "from vps");
+  assert.equal((await runProviderHelper(CODEX, false, ON)).stdout, "from vps");
   const [[, args, opts]] = remoteRuns();
   assert.deepEqual([args[0], opts.on], [`${REMOTE_DIR}/helpers/codex-limits.sh`, "vps"]);
   assert.equal(host.execs.some(([, , o]) => o?.on === "offline"), false, "an unavailable machine is skipped");
 
   host.execs = [];
-  assert.equal((await runProviderHelper(CODEX, ON)).stdout, "from vps");
-  assert.equal(localRuns().length, 0, "the second fetch goes straight to the machine that answered");
+  assert.equal((await runProviderHelper(CODEX, false, ON)).stdout, "from vps");
+  assert.equal(localRuns().length, 1, "the local helper always runs first (a missing CLI answers 127 at once)");
+  assert.equal(remoteRuns().length, 1, "then the machine that answered is asked, without searching the others");
   assert.equal(copies().length, 0, "helpers are copied once per machine");
+});
+
+test("provider: a CLI installed here later wins over the machine that answered before", async () => {
+  resetHost();
+  host.machines = [{ name: "vps", layout: "ready" }];
+  const local = {};
+  fakeMachines({ local, remote: { "codex-limits.sh": () => ({ code: 0, stdout: "from vps" }) } });
+  const { runProviderHelper } = await freshHelpersModule();
+  assert.equal((await runProviderHelper(CODEX, false, ON)).stdout, "from vps");
+
+  local["codex-limits.sh"] = () => ({ code: 0, stdout: "from here" });
+  host.execs = [];
+  assert.equal((await runProviderHelper(CODEX, false, ON)).stdout, "from here");
+  assert.equal(remoteRuns().length, 0, "once it answers here, no machine is asked");
+});
+
+test("provider: a remembered machine that no longer has the CLI is forgotten and the others are asked", async () => {
+  resetHost();
+  host.machines = [{ name: "vps", layout: "ready" }, { name: "box", layout: "ready" }];
+  const vps = { "codex-limits.sh": () => ({ code: 0, stdout: "from vps" }) };
+  host.exec = null;
+  fakeMachines({ remote: vps });
+  const base = host.exec;
+  host.exec = async (cmd, args = [], opts = {}) => {
+    const script = (args[0] ?? "").split("/helpers/").pop();
+    if (cmd === "sh" && opts.on === "vps" && script === "codex-limits.sh" && !vps["codex-limits.sh"]) return { code: 127, stdout: "" };
+    if (cmd === "sh" && opts.on === "box" && script === "codex-limits.sh") return { code: 0, stdout: "from box" };
+    return base(cmd, args, opts);
+  };
+  const { runProviderHelper } = await freshHelpersModule();
+  assert.equal((await runProviderHelper(CODEX, false, ON)).stdout, "from vps");
+  delete vps["codex-limits.sh"];
+  assert.equal((await runProviderHelper(CODEX, false, ON)).stdout, "from box");
 });
 
 test("provider: installed nowhere, or the machine is unreachable → not installed, without throwing", async () => {
@@ -78,7 +112,7 @@ test("provider: installed nowhere, or the machine is unreachable → not install
   host.machines = [{ name: "vps", layout: "ready" }];
   fakeMachines({ reachable: false });
   const { runProviderHelper } = await freshHelpersModule();
-  assert.equal((await runProviderHelper(CODEX, ON)).code, 127);
+  assert.equal((await runProviderHelper(CODEX, false, ON)).code, 127);
 });
 
 test("provider: spend helpers stay local", async () => {
@@ -86,7 +120,7 @@ test("provider: spend helpers stay local", async () => {
   host.machines = [{ name: "vps", layout: "ready" }];
   fakeMachines({ remote: { "pi-spend.sh": () => ({ code: 0, stdout: "remote" }) } });
   const { runProviderHelper } = await freshHelpersModule();
-  assert.equal((await runProviderHelper({ id: "pi", kind: "spend", helper: "helpers/pi-spend.sh" }, ON)).code, 127);
+  assert.equal((await runProviderHelper({ id: "pi", kind: "spend", helper: "helpers/pi-spend.sh" }, false, ON)).code, 127);
   assert.equal(remoteRuns().length, 0);
 });
 
@@ -178,4 +212,29 @@ test("copy: a broken archive leaves nothing behind and prints no folder", async 
   assert.notEqual(r.status, 0);
   assert.equal(r.stdout, "");
   assert.deepEqual(readdirSync(join(home, ".cache", "herdr-usage-limits")), []);
+});
+
+test("copy: copying a new version removes the older fingerprint folders, and only then", async () => {
+  const { PACK_HELPERS, COPY_HELPERS_ONCE_PER_VERSION } = await freshHelpersModule();
+  const { id, b64 } = packed(MOD_DIR, PACK_HELPERS);
+  const home = mkdtempSync(join(tmpdir(), "ul-home-"));
+  const cache = join(home, ".cache", "herdr-usage-limits");
+  for (const old of ["111", "222"]) {
+    mkdirSync(join(cache, old, "helpers"), { recursive: true });
+    writeFileSync(join(cache, old, "helpers", "session.sh"), "#!/bin/sh\n");
+  }
+  const r = sh(COPY_HELPERS_ONCE_PER_VERSION, [id, b64], { HOME: home });
+  assert.deepEqual([r.status, r.stdout], [0, join(cache, id)]);
+  assert.deepEqual(readdirSync(cache), [id], "only the new copy is left");
+});
+
+test("copy: a broken archive keeps the older copies", async () => {
+  const { COPY_HELPERS_ONCE_PER_VERSION } = await freshHelpersModule();
+  const home = mkdtempSync(join(tmpdir(), "ul-home-"));
+  const cache = join(home, ".cache", "herdr-usage-limits");
+  mkdirSync(join(cache, "111", "helpers"), { recursive: true });
+  writeFileSync(join(cache, "111", "helpers", "session.sh"), "#!/bin/sh\n");
+  const r = sh(COPY_HELPERS_ONCE_PER_VERSION, ["42", "bm90IGEgdGFy"], { HOME: home });
+  assert.notEqual(r.status, 0);
+  assert.deepEqual(readdirSync(cache), ["111"]);
 });
