@@ -18,6 +18,7 @@ const freshHelpersModule = () => import(`../io/helpers.js?case=${++fresh}`);
 
 const packs = (args) => args[0] === "-c" && args[1].includes("gzip -n");
 const provisions = (args) => args[0] === "-c" && args[1].includes("base64 -d");
+const helperRun = (args) => (args[0] === "-c" && args[1].includes("exit 86") ? args.slice(3) : args);
 
 function fakeMachines({ local = {}, remote = {}, reachable = true, terminal = null } = {}) {
   host.exec = async (cmd, args = [], opts = {}) => {
@@ -26,10 +27,17 @@ function fakeMachines({ local = {}, remote = {}, reachable = true, terminal = nu
     if (packs(args)) return { code: 0, stdout: "1234567\nSEVMUEVSUw==" };
     if (opts.on && !reachable) throw new Error(`${opts.on} unreachable`);
     if (provisions(args)) return { code: 0, stdout: REMOTE_DIR };
-    const script = args[0].split("/helpers/").pop();
+    const [path, ...rest] = helperRun(args);
+    const script = path.split("/helpers/").pop();
     const table = opts.on ? remote : local;
-    return (table[script] ?? (() => ({ code: 127, stdout: "" })))(args.slice(1));
+    return (table[script] ?? (() => ({ code: 127, stdout: "" })))(rest);
   };
+}
+
+function codexOnlyOnVps() {
+  resetHost();
+  host.machines = [{ name: "vps", layout: "ready" }];
+  fakeMachines({ remote: { "codex-limits.sh": () => ({ code: 0, stdout: "from vps" }) } });
 }
 
 const remoteRuns = () => host.execs.filter(([cmd, args, opts]) => cmd === "sh" && opts?.on && !provisions(args));
@@ -64,7 +72,7 @@ test("provider: not installed here → the first connected machine that has it a
   const { runProviderHelper } = await freshHelpersModule();
   assert.equal((await runProviderHelper(CODEX, false, ON)).stdout, "from vps");
   const [[, args, opts]] = remoteRuns();
-  assert.deepEqual([args[0], opts.on], [`${REMOTE_DIR}/helpers/codex-limits.sh`, "vps"]);
+  assert.deepEqual([helperRun(args)[0], opts.on], [`${REMOTE_DIR}/helpers/codex-limits.sh`, "vps"]);
   assert.equal(host.execs.some(([, , o]) => o?.on === "offline"), false, "an unavailable machine is skipped");
 
   host.execs = [];
@@ -96,7 +104,7 @@ test("provider: a remembered machine that no longer has the CLI is forgotten and
   fakeMachines({ remote: vps });
   const base = host.exec;
   host.exec = async (cmd, args = [], opts = {}) => {
-    const script = (args[0] ?? "").split("/helpers/").pop();
+    const script = (helperRun(args)[0] ?? "").split("/helpers/").pop();
     if (cmd === "sh" && opts.on === "vps" && script === "codex-limits.sh" && !vps["codex-limits.sh"]) return { code: 127, stdout: "" };
     if (cmd === "sh" && opts.on === "box" && script === "codex-limits.sh") return { code: 0, stdout: "from box" };
     return base(cmd, args, opts);
@@ -113,6 +121,35 @@ test("provider: installed nowhere, or the machine is unreachable → not install
   fakeMachines({ reachable: false });
   const { runProviderHelper } = await freshHelpersModule();
   assert.equal((await runProviderHelper(CODEX, false, ON)).code, 127);
+});
+
+test("copy removed on the other machine: it is copied again and the helper still answers", async () => {
+  codexOnlyOnVps();
+  const base = host.exec;
+  let removed = false;
+  host.exec = async (cmd, args = [], opts = {}) => {
+    if (removed && opts.on && helperRun(args) !== args) {
+      removed = false;
+      return { code: 86, stdout: "" };
+    }
+    return base(cmd, args, opts);
+  };
+  const { runProviderHelper } = await freshHelpersModule();
+  await runProviderHelper(CODEX, false, ON);
+
+  removed = true;
+  host.execs = [];
+  assert.equal((await runProviderHelper(CODEX, false, ON)).stdout, "from vps");
+  assert.equal(copies().length, 1);
+});
+
+test("copy check: a missing helper is told apart from a CLI that is not installed", async () => {
+  const { RUN_COPIED_HELPER } = await freshHelpersModule();
+  const dir = mkdtempSync(join(tmpdir(), "ul-run-"));
+  writeFileSync(join(dir, "x.sh"), 'echo "$1"; exit 127\n');
+  assert.equal(sh(RUN_COPIED_HELPER, [join(dir, "gone.sh")]).status, 86);
+  const ran = sh(RUN_COPIED_HELPER, [join(dir, "x.sh"), "a b"]);
+  assert.deepEqual([ran.status, ran.stdout], [127, "a b\n"]);
 });
 
 test("provider: spend helpers stay local", async () => {
@@ -138,7 +175,7 @@ test("session: a terminal on another machine is read there, without this compute
   assert.equal(read.session.title, "app");
   const [[, args, opts]] = remoteRuns();
   assert.equal(opts.on, "vps");
-  assert.deepEqual(args, [`${REMOTE_DIR}/helpers/session.sh`, "claude", "4242"]);
+  assert.deepEqual(helperRun(args), [`${REMOTE_DIR}/helpers/session.sh`, "claude", "4242"]);
 });
 
 test("session: a terminal here is read here, with the Claude folders", async () => {
@@ -163,9 +200,7 @@ function packed(dir, PACK_HELPERS) {
 }
 
 test("off by default: a CLI missing here stays not installed, no machine is touched", async () => {
-  resetHost();
-  host.machines = [{ name: "vps", layout: "ready" }];
-  fakeMachines({ remote: { "codex-limits.sh": () => ({ code: 0, stdout: "from vps" }) } });
+  codexOnlyOnVps();
   const { runProviderHelper } = await freshHelpersModule();
   assert.equal((await runProviderHelper(CODEX)).code, 127);
   assert.equal(remoteRuns().length + copies().length, 0);

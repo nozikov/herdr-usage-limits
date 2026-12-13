@@ -1,4 +1,5 @@
-import { appHome, exec, machines, shared } from "herdr";
+import * as herdr from "herdr";
+import { appHome, exec, shared } from "herdr";
 import { runSh } from "./sh.js";
 import { KEY_BINDINGS, codexBinding, sessionReadResult } from "../lib/session-binding.js";
 import { MOD } from "../lib/mod.js";
@@ -11,6 +12,7 @@ const PROVISION_DEADLINE_MS = 30 * 1000;
 const REMOTE_HELPER_DEADLINE_MS = 30 * 1000;
 const NO_SESSION = { session: null, choices: null, manual: false };
 const NOT_INSTALLED = 127;
+const COPY_GONE = 86;
 
 const modDir = () => `${appHome()}/mods/${MOD}`;
 const helperPath = (helper) => `${modDir()}/${helper}`;
@@ -37,6 +39,8 @@ export const COPY_HELPERS_ONCE_PER_VERSION = [
   'for old in "$HOME/.cache/herdr-usage-limits"/*; do [ "$old" = "$d" ] || rm -rf "$old"; done',
   'printf %s "$d"',
 ].join("\n");
+
+export const RUN_COPIED_HELPER = `[ -f "$1" ] || exit ${COPY_GONE}; exec sh "$@"`;
 
 let bundle = null;
 function helpersBundle() {
@@ -69,20 +73,26 @@ function copiedHelpersDir(machine) {
   return helpersDirOnMachine[machine];
 }
 
-async function runHelper(machine, helper, args, opts = {}) {
-  if (!machine) return runSh([helperPath(helper), ...args], Object.keys(opts).length ? opts : undefined);
+async function runCopiedHelper(machine, helper, args, opts) {
   const dir = await copiedHelpersDir(machine);
-  return exec("sh", [`${dir}/${helper}`, ...args], { timeout: REMOTE_HELPER_DEADLINE_MS, ...opts, on: machine });
+  return exec("sh", ["-c", RUN_COPIED_HELPER, "sh", `${dir}/${helper}`, ...args], { timeout: REMOTE_HELPER_DEADLINE_MS, ...opts, on: machine });
 }
 
-const remoteMachines = () => machines().filter((m) => m.name && m.layout === "ready").map((m) => m.name);
+async function runHelper(machine, helper, args, opts = {}) {
+  if (!machine) return runSh([helperPath(helper), ...args], Object.keys(opts).length ? opts : undefined);
+  const first = await runCopiedHelper(machine, helper, args, opts);
+  if (first.code !== COPY_GONE) return first;
+  delete helpersDirOnMachine[machine];
+  return runCopiedHelper(machine, helper, args, opts);
+}
+
+const remoteMachines = () => (herdr.machines?.() ?? []).filter((m) => m.name && m.layout === "ready").map((m) => m.name);
 
 export const readyOtherMachines = () => remoteMachines().join(",");
 
 const machineWhereProviderAnswered = {};
 
-// The machine that answered last time goes first; one that stops answering is forgotten.
-async function firstRemoteWithIt(p, args, opts, local) {
+async function rememberedMachineFirstThenTheOthers(p, args, opts, local) {
   const ready = remoteMachines();
   const known = machineWhereProviderAnswered[p.id];
   const order = known && ready.includes(known) ? [known, ...ready.filter((m) => m !== known)] : ready;
@@ -101,7 +111,7 @@ export function runProviderHelper(p, withPlan = false, { otherMachines = false }
   const args = [helperPath(p.helper), ...helperArgs(p, withPlan)];
   const spend = p.kind === "spend";
   const ran = spend ? runSh(args, { timeout: SPEND_HELPER_DEADLINE_MS }) : runSh(args);
-  return ran.then((r) => (r.code === NOT_INSTALLED && !spend && otherMachines && remoteMachines().length ? firstRemoteWithIt(p, helperArgs(p, withPlan), {}, r) : r));
+  return ran.then((r) => (r.code === NOT_INSTALLED && !spend && otherMachines && remoteMachines().length ? rememberedMachineFirstThenTheOthers(p, helperArgs(p, withPlan), {}, r) : r));
 }
 
 function bindingFor(agent, terminal, pid) {
