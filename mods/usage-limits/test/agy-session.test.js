@@ -98,3 +98,18 @@ test("agy session: the conversation folder lsof lists for the process is read, w
   const env = { HERDR_USAGE_AGY_HOME: home, PATH: `${lsofListing(home)}:${process.env.PATH}` };
   assert.equal(session(["agy", "4242"], env).stdout, "tokens=5000 calls=2 model=demo-model\n");
 });
+
+test("agy session: a conversation held only by its lock file is found", () => {
+  const home = agyHome({ [OWN]: STEPS });
+  assert.match(runAgy(home, join(home, "presence", `${OWN}.lock`)).stdout, /^tokens=5000 /);
+});
+
+test("agy session: lsof is asked about the lock files too", () => {
+  const home = agyHome({ [OWN]: STEPS });
+  mkdirSync(join(home, "presence"));
+  const bin = mkdtempSync(join(tmpdir(), "ul-bin-"));
+  const lock = join(home, "presence", `${OWN}.lock`);
+  writeFileSync(join(bin, "lsof"), `#!/bin/sh\ncase "$*" in *"+d ${join(home, "presence")}"*) printf 'p4242\\nf7\\nn%s\\n' '${lock}';; esac\n`, { mode: 0o755 });
+  const env = { HERDR_USAGE_AGY_HOME: home, PATH: `${bin}:${process.env.PATH}` };
+  assert.equal(session(["agy", "4242"], env).stdout, "tokens=5000 calls=2 model=demo-model\n");
+});
