@@ -66,6 +66,21 @@ test("legacy model_scoped without a name or utilization is skipped", () => {
   assert.equal(r.status, "unavailable");
 });
 
+const iso = (epoch) => new Date(epoch * 1000).toISOString();
+const session = { kind: "session", percent: 16, resets_at: null, scope: null };
+
+test("a reply Claude Code kept from an earlier request is dated by its as_of, in both shapes", () => {
+  const kept = { seven_day_breakdown: { as_of: iso(NOW - 2700) } };
+  assert.equal(claude.parse(claudeReply({ ...kept, limits: [session] }), NOW).observedAt, NOW - 2700);
+  assert.equal(claude.parse(claudeReply({ ...kept, five_hour: { utilization: 16, resets_at: null } }), NOW).observedAt, NOW - 2700);
+});
+
+test("without as_of, or with one ahead of this clock, the reading is dated now", () => {
+  assert.equal(claude.parse(claudeReply({ limits: [session] }), NOW).observedAt, NOW);
+  assert.equal(claude.parse(claudeReply({ limits: [session], seven_day_breakdown: { as_of: iso(NOW + 810) } }), NOW).observedAt, NOW);
+  assert.equal(claude.parse(claudeReply({ limits: [session], seven_day_breakdown: { as_of: "soon" } }), NOW).observedAt, NOW);
+});
+
 test("garbage text → status error", () => {
   assert.equal(claude.parse("not json", NOW).status, "error");
   assert.equal(claude.parse("", NOW).status, "error");

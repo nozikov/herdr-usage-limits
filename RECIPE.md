@@ -437,6 +437,14 @@ key and, when there is none, OpenCode's own sign-in.
 
 - `get_usage` is an internal Claude Code interface (verified on 2.1.317). If an
   update changes it, Claude shows `!` with the error instead of numbers.
+- When Claude Code's own request for the numbers is refused (HTTP 429 from
+  `/api/oauth/usage`, seen on 2.1.351), it still answers `get_usage` with
+  `subtype: "success"`, from the copy it kept after its last request that
+  worked, and nothing in the reply's status says so.
+  `rate_limits.seven_day_breakdown.as_of` is when those numbers were read, so
+  the report's `observedAt` is that time (never later than now; now when the
+  field is missing): an old reading says "updated N min ago" and dims as
+  stale, instead of "updated just now".
 - `svg()` and `image()` don't follow a symlink out of Herdr's home: icons of a
   symlinked mod draw blank, with no error in `herdr-app status`. Install by
   copying (`npm run install-mod`).

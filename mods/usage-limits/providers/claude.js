@@ -36,6 +36,8 @@ function legacyWindows(rl) {
   return out;
 }
 
+const asOf = (rl, now) => Math.min(now, toEpoch(rl.seven_day_breakdown?.as_of) ?? now);
+
 export function parse(text, now) {
   const msg = jsonLines(text).find((m) => m.type === "control_response");
   if (!msg) return errorReport(SOURCE, "No reply from the claude CLI", now);
@@ -47,7 +49,7 @@ export function parse(text, now) {
     ? rl.limits.filter((l) => l && l.percent != null).map(windowFromLimit)
     : legacyWindows(rl);
   if (windows.length === 0) return unavailableReport(SOURCE, "No subscription limits", now);
-  return okReport(SOURCE, now, windows, body.subscription_type ?? null);
+  return okReport(SOURCE, now, windows, body.subscription_type ?? null, asOf(rl, now));
 }
 
 const claude = {
