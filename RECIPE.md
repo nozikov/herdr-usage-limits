@@ -272,7 +272,7 @@ key and, when there is none, OpenCode's own sign-in.
     `HERDR_USAGE_AGY_BIN`) not on PATH and no `~/.local/bin/agy`. With `tier`
     as its argument, after a `SUCCESS` on 1.5.0+, `agy acp`: `initialize`,
     `session/list`, then the least recently updated conversation no process
-    holds open (`helpers/agy-held-open.sh`, the same `lsof +d brain` as
+    holds open (`helpers/agy-held-open.sh`, the same `lsof` lookup as
     `session.sh`, for any process; no `brain` or no `lsof` → none), opened with
     `session/resume` (`session/load` if that errors) in its own `cwd` from
     `session/list` (taken as JSON text, only with no escapes but `\\`; else
@@ -282,8 +282,10 @@ key and, when there is none, OpenCode's own sign-in.
     any other form or none goes last (`awk/agy-sessions.awk`). The oldest one
     is taken because it is the one least likely to be reopened while the
     helper holds it, and the same one each time while the list is unchanged.
-  - `helpers/agy-held-open.sh <brain> [pid]`: the conversation ids under
-    `brain` that `pid` (or any process) holds open; exit 1 without `lsof`.
+  - `helpers/agy-held-open.sh <brain> [pid]`: the conversation ids that
+    `pid` (or any process) holds open, as `brain/<id>` or as
+    `presence/<id>.lock` in the folder next to `brain` (`lsof +d` on both; no
+    `presence` → `brain` alone), each id once; exit 1 without `lsof`.
   - `helpers/awk/`: the awk programs the helpers run (`agy-sessions.awk`:
     `updatedAt id` per `session/list` entry; `acp-reply.awk`: the line whose
     top-level `id` is the one asked, with `ok` only a `result`); `json-field.awk` (a
@@ -321,8 +323,9 @@ key and, when there is none, OpenCode's own sign-in.
     (`/home/demo/a:b` is `--home-demo-a-b--`); context = the last reply's
     `input + cacheRead + cacheWrite`, its `usage` and `model` taken only from
     the message's own fields, never from a tool call's arguments.
-    Antigravity: the one `brain/<uuid>` folder the agy process holds open
-    (`lsof +d`), its `.system_generated/logs/transcript.jsonl`; context = the
+    Antigravity: the one conversation the agy process holds open
+    (`helpers/agy-held-open.sh`), its
+    `brain/<uuid>/.system_generated/logs/transcript.jsonl`; context = the
     last `PLANNER_RESPONSE`'s `input_tokens + cache_read_tokens`, calls =
     `USER_INPUT` steps from `USER_EXPLICIT`, the model from that reply, each
     only a step's own top-level field.
@@ -334,7 +337,7 @@ key and, when there is none, OpenCode's own sign-in.
     looked up about the process: `HERDR_USAGE_PROC_CWD`,
     `HERDR_USAGE_PROC_START` (epoch s) and `HERDR_USAGE_PROC_PEERS` (agents of
     that name in that folder, itself included), `HERDR_USAGE_PROC_OPEN_DIRS`
-    (what `lsof` lists open in agy's `brain`, one path a line).
+    (what `lsof` lists open in agy's `brain` and `presence`, one path a line).
 - Approach for Claude's `get_usage`: credit to
   [jmalicki/herdr-mod-ai-usage](https://github.com/jmalicki/herdr-mod-ai-usage) (MIT).
 
@@ -403,7 +406,7 @@ key and, when there is none, OpenCode's own sign-in.
   reaches the mod whole, and the mod uses the token numbers only.
 - Runs `hc`, `ps` and `lsof` to find the agent in the focused terminal, its
   folder and start time, Codex's open session file and the conversation
-  folder agy holds open. `ps` also lists the
+  folder or lock file agy holds open. `ps` also lists the
   processes, names and arguments, to count the copies of an agent in a folder;
   that stays on the machine.
 - Reads no token or credential file other than the OpenCode Go key and, without
@@ -445,8 +448,9 @@ key and, when there is none, OpenCode's own sign-in.
   `~/.claude/sessions/<pid>.json` has the `sessionId`. Codex: a child
   `app-server` of that pid holds the `rollout-*.jsonl` open (`lsof`).
 - Antigravity: Herdr names it `antigravity`, `foreground.pid` is `agy`
-  itself, and it holds `brain/` and its conversation's `brain/<uuid>` open
-  (switching on `/new` and `/resume`). Exactly one such folder is read; none,
+  itself, and it holds its conversation open (switching on `/new` and
+  `/resume`): on macOS both `brain/<uuid>` and `presence/<uuid>.lock`, on Linux
+  only the lock file (both seen on 1.5.30). Exactly one such id is read; none,
   or two (a subagent's conversation can't be told apart), gives no session,
   never the newest folder. One with no transcript yet is none, not another's.
   `lsof` exits 1 here with the right listing: its output is used, not its
@@ -572,9 +576,9 @@ key and, when there is none, OpenCode's own sign-in.
   "(untitled)" conversation (~420 KB, `conversations/<id>.db` and `brain/<id>/`)
   every time, `session/close` or not: never send it. `session/resume` of an
   existing one changes neither (checked on 1.5.26); of an unknown id it errors
-  with no tier. An agy holds its conversation's `brain/<id>` open: never
-  resume that one. Each View fetches on its own start and Refresh, so with several
-  bars at once their helpers can resume the same oldest conversation together
+  with no tier. An agy holds its conversation's `brain/<id>` or
+  `presence/<id>.lock` open: never resume that one. Each View fetches on its
+  own start and Refresh, so with several bars at once their helpers can resume the same oldest conversation together
   (each only reads it; two at once not checked).
 - `--print-timeout` doesn't bound agy's wait for a sign-in: the helper's own
   deadline does.
