@@ -11,7 +11,8 @@ const EDGE = 1, CARD_PX = 14, CARD_PY = 10, MARK_GAP = 12, FACT_GAP = 14;
 const OPEN_PX = 10, OPEN_PB = 12;
 const LIST_ITEM = /^(?:[-*•]|\d+[.)])\s/;
 const OWN_LAYOUT = /^(?:```|\|)/;
-const STATE_COLOR = { done: "done", stuck: "run", blocked: "wait", unblocked: "fg3" };
+const STATE_COLOR = { done: "done", stuck: "run", blocked: "wait", unblocked: "fg3", kept: "wait" };
+const LIFTED_LINE = { lifted: "card.liftedAsked", alone: "card.liftedAlone" };
 const REPO_BEFORE_NUMBER = /^.*#/, ONLY_DIGITS = /^\d+$/;
 
 const markIndent = (tk) => EDGE + CARD_PX + tk.size.tile + MARK_GAP;
@@ -33,15 +34,16 @@ function mark(tk, world) {
   return div().size(tile).flex_none().rounded(tileR).bg(world?.hue == null ? tk.color.raise : tk.channel(world.hue));
 }
 
-function stateWord(tk, state) {
+function stateWord(tk, { state, word }) {
   const color = tk.color[STATE_COLOR[state]], dot = tk.size.led;
   return h_flex().flex_none().gap(6).items_center().text_size(12).font_weight(600).text_color(color)
-    .child(div().size(dot).flex_none().rounded(dot / 2).bg(color)).child(tk.text[`card.${state}`]);
+    .child(div().size(dot).flex_none().rounded(dot / 2).bg(color)).child(word ?? tk.text[`card.${state}`]);
 }
 
 function sentence(T, card, open) {
   if (card.state === "blocked" && !card.line) return T["card.noReason"];
-  if (card.state === "unblocked") return card.gone ? null : T["card.goesOn"];
+  if (card.state === "unblocked") return card.gone ? null : card.says ?? T[LIFTED_LINE[card.asked] ?? "card.goesOn"];
+  if (card.state === "kept") return card.says ?? T["card.keptLine"];
   return open ? plainWords(card.line) : foldedLine(card);
 }
 
@@ -76,7 +78,7 @@ function cardBody(tk, { card, open }, world) {
   return v_flex().flex_1().min_w(0).gap(2)
     .child(h_flex().w_full().gap(MARK_GAP).items_center()
       .child(div().flex_1().min_w(0).truncate().font_weight(600).text_color(c.fg).child(card.name))
-      .when(Boolean(card.state), (el) => el.child(stateWord(tk, card.state))))
+      .when(Boolean(card.state), (el) => el.child(stateWord(tk, card))))
     .children([said && div().w_full().text_color(c.fg).child(said), facts(tk, card, world)].filter(Boolean));
 }
 

@@ -64,7 +64,7 @@ test("the menu opens the list of levels, a press on one keeps it in the record, 
   const { H, resetHost } = await import("./stubs/ui.mjs");
   const { MENU_ACT } = await import("../roles/shared.js");
   const { default: Patchbay } = await import("../main.js");
-  resetHost({ props: { role: "menu", view: "priority", id: "s1", kind: "session", items: ["pin", "priority"], rows: [], level: "high", overlay: "o", lang: "en" } });
+  resetHost({ shared: { "patchbay.menu.ticket": "t1" }, props: { ticket: "t1", role: "menu", view: "priority", id: "s1", kind: "session", items: ["pin", "priority"], rows: [], level: "high", overlay: "o", lang: "en" } });
   const cx = { focus_handle: () => ({ focus() {} }), timer: { after() {} }, notify() {}, spawn(f) { return f(cx); } };
   const v = Object.create(Patchbay.prototype);
   v.initMenu(cx);

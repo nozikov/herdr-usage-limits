@@ -1,0 +1,136 @@
+#!/usr/bin/env node
+const fs = process.getBuiltinModule("node:fs/promises");
+const os = process.getBuiltinModule("node:os");
+const path = process.getBuiltinModule("node:path");
+const crypto = process.getBuiltinModule("node:crypto");
+const { setTimeout: sleep } = process.getBuiltinModule("node:timers/promises");
+
+const USAGE = `usage: patchbay-tell <address, name or id> "<message>"
+       patchbay-tell <address, name or id> --brief <file>
+       patchbay-tell <address, name or id> --cancel   (take your own waiting message back)
+  Write to a live session of your world. A coordinator writes to any session of its world, another session only to those it started.
+  Patchbay refuses when the owner blocked the session or leads it, when it asks something on its screen, sleeps or is closed.
+  While the owner's unfinished text is in its input box the message waits and goes by itself, once; the reply says so.
+`;
+const DEFAULT_WAIT_MS = 115000;
+const MESSAGE_MAX = 20000;
+
+const POLL_MS = 100;
+
+async function writeAsk(asks, kind, args, at, wait) {
+  const name = `${at}-${process.pid}-${crypto.randomBytes(4).toString("hex")}`;
+  const ask = { kind, terminal: process.env.HC_TERMINAL_ID || null, pid: process.pid,
+    cwd: process.cwd(), args, at, until: at + wait };
+  const file = path.join(asks, `${name}.json`);
+  await fs.writeFile(`${file}.tmp`, JSON.stringify(ask), { mode: 0o600 });
+  await fs.rename(`${file}.tmp`, file);
+  return name;
+}
+
+async function readAnswer(file) {
+  try { return JSON.parse(await fs.readFile(file, "utf8")); } catch { return null; }
+}
+
+async function waitAnswer(file, until) {
+  for (;;) {
+    const answer = await readAnswer(file);
+    if (answer) return answer;
+    if (Date.now() >= until) return null;
+    await sleep(POLL_MS);
+  }
+}
+
+const removeQuietly = (file) => fs.unlink(file).then(() => true, () => false);
+
+const noAnswerWords = (wait, isTaken) => (isTaken
+  ? `Patchbay took the request but did not answer in ${wait / 1000} s: it may have been done or not. Look first (patchbay-state, hc read <address>), do not just repeat it.`
+  : `Patchbay did not answer in ${wait / 1000} s; is the Herdr app with Patchbay running?`);
+
+function printAnswer(prefix, answer, noAnswer) {
+  if (!answer) {
+    process.stderr.write(`${prefix}: ${noAnswer}\n`);
+    process.exitCode = 1;
+    return;
+  }
+  if (answer.ok) {
+    process.stdout.write(`${answer.text}\n`);
+    return;
+  }
+  process.stderr.write(`${prefix}: ${answer.error}\n`);
+  process.exitCode = 1;
+}
+
+async function askWorld(kind, args, prefix, defaultWait) {
+  const home = process.env.HERDR_APP_HOME || path.join(os.homedir(), ".config", "herdr-app");
+  const dir = path.join(home, "data", "patchbay");
+  const asks = path.join(dir, "agent-asks");
+  const answers = path.join(dir, "agent-answers");
+  await fs.mkdir(asks, { recursive: true, mode: 0o700 });
+  await fs.mkdir(answers, { recursive: true, mode: 0o700 });
+  const wait = Number(process.env.PATCHBAY_ASK_WAIT_MS) || defaultWait;
+  const at = Date.now();
+  const name = await writeAsk(asks, kind, args, at, wait);
+  const answerFile = path.join(answers, `${name}.json`);
+  const answer = await waitAnswer(answerFile, at + wait);
+  const isWithdrawn = await removeQuietly(answer ? answerFile : path.join(asks, `${name}.json`));
+  printAnswer(prefix, answer, noAnswerWords(wait, !isWithdrawn));
+}
+
+async function cliMain(kind, prefix, defaultWait, parseRun) {
+  const argv = process.argv.slice(2);
+  if (argv.includes("-h") || argv.includes("--help")) {
+    process.stdout.write(USAGE);
+    return;
+  }
+  const askArgs = await parseRun(argv);
+  if (askArgs === null) {
+    process.stderr.write(USAGE);
+    process.exitCode = 2;
+    return;
+  }
+  if (askArgs.error) {
+    process.stderr.write(`${prefix}: ${askArgs.error}\n`);
+    process.stderr.write(USAGE);
+    process.exitCode = 2;
+    return;
+  }
+  await askWorld(kind, askArgs, prefix, defaultWait);
+}
+
+function parseArgs(argv) {
+  const at = argv.indexOf("--brief");
+  if (at < 0) return { words: argv, brief: null };
+  return { words: argv.toSpliced(at, 2), brief: argv[at + 1] ?? "" };
+}
+
+async function messageOf(text, brief) {
+  if (brief === null) return text === undefined ? { text: null } : { text };
+  try { return { text: await fs.readFile(brief, "utf8") }; } catch { return { error: `cannot read the brief file ${brief}` }; }
+}
+
+async function messageRun(argv) {
+  if (argv.length === 2 && argv[1] === "--cancel" && !argv[0].startsWith("-")) return { session: argv[0].trim(), cancel: true };
+  const { words: [session, text, ...more], brief } = parseArgs(argv);
+  if (!session?.trim() || session.startsWith("-") || more.length) return { error: "name one session, then the message as one quoted argument" };
+  if (brief !== null && text !== undefined) return { error: "give the message or --brief, not both" };
+  const message = await messageOf(text, brief);
+  if (message.error) return message;
+  if (message.text === null) return { session: session.trim() };
+  if (!message.text.trim()) return { error: "the message is empty" };
+  if (message.text.length > MESSAGE_MAX) return { error: `the message has ${message.text.length} characters; at most ${MESSAGE_MAX}` };
+  return { session: session.trim(), text: message.text };
+}
+
+async function tellRun(argv) {
+  const run = await messageRun(argv);
+  return run.error || run.cancel || run.text !== undefined ? run : { error: "the message is empty" };
+}
+
+async function main() {
+  await cliMain("tell", "patchbay-tell", DEFAULT_WAIT_MS, tellRun);
+}
+
+main().catch((e) => {
+  process.stderr.write(`patchbay-tell: ${e?.message ?? e}\n`);
+  process.exitCode = 1;
+});

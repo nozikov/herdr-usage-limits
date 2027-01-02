@@ -25,7 +25,7 @@ node scripts/keys.mjs check  <keys.json>                exit 0: usable, 1: not v
 - A mod is swapped whole: the new copy is made in `<home>/.patchbay-staging.<pid>`, outside the folder Herdr watches, the old folder is renamed into the backup and the new one renamed into its place. Copied file by file, one install reloaded a mod twice.
 - `keys.json` is checked before anything is copied: not valid JSON stops the install with nothing changed; missing, the rest installs without Patchbay's keys.
 - The first install takes a one-time snapshot of every mod, layout and theme it is about to replace into `<home>/.patchbay-backup/original` (`absent.txt` lists the names that did not exist). `kind` is `mods`, `layouts` or `themes`; `name` is the entry name inside `<home>/<kind>`.
-- `patchbay-idea`, `patchbay-beside`, `patchbay-state`, `patchbay-start`, `patchbay-wake`, `patchbay-report`, `patchbay-close`, `patchbay-unblock` and `patchbay-ask` are made executable in the installed mod and linked from `~/.local/bin`. Anything there that is not a link into this mod (a file, or a link elsewhere) is the owner's and goes to the backup first; a link into this mod is replaced. With `PATCHBAY_HOME` set the link is not touched.
+- `patchbay-idea`, `patchbay-beside`, `patchbay-state`, `patchbay-start`, `patchbay-wake`, `patchbay-tell`, `patchbay-report`, `patchbay-close`, `patchbay-unblock` and `patchbay-ask` are made executable in the installed mod and linked from `~/.local/bin`. Anything there that is not a link into this mod (a file, or a link elsewhere) is the owner's and goes to the backup first; a link into this mod is replaced. With `PATCHBAY_HOME` set the link is not touched.
 - The skill `mods/patchbay/skills/patchbay-sessions` is linked into `~/.claude/skills/` and `~/.agents/skills/` (one folder `patchbay-sessions` in each) after the command links, with the same rule: a link into this mod is replaced, anything else (an owner's folder, file or link) goes to the backup first, and with `PATCHBAY_HOME` set the links are not touched.
 - `keys.json` is the owner's: only the `layout:patchbay` section is written, after a copy to the backup. It is not part of the `original/` snapshot: uninstall removes the section and keeps the owner's later edits.
 - Unless `--no-check`, each installed mod is run through `herdr-app check`.
@@ -38,7 +38,7 @@ It asks Patchbay through `agent-asks` and waits up to 120 seconds (`PATCHBAY_ASK
 
 ## patchbay-unblock
 
-`patchbay-unblock <session>` lifts the owner's block from a session of the caller's world, identified by terminal address, id or exact name (a sleeping session has no address). Only the world's coordinator may run it, and its role allows it only when the owner asks. It asks Patchbay through `agent-asks`, waits up to 15 seconds and succeeds only once the block is really gone.
+`patchbay-unblock <session> --why "<text>"` asks the owner to lift their block from a session of the caller's world, identified by terminal address, id or exact name (a sleeping session has no address). It lifts nothing by itself: the request, with the reason of the block and the given words, stands in "Waits for you" in the coordinator's chat, and only the button there lifts the block. Only the world's coordinator may ask. `--cancel` takes the request back. It asks Patchbay through `agent-asks`, waits up to 15 seconds and succeeds once the request is on the list; the owner's answer comes later as a message.
 
 ## patchbay-start
 
@@ -58,8 +58,18 @@ It asks Patchbay through `agent-asks` and waits up to 120 seconds (`PATCHBAY_ASK
 - A coordinator wakes any session of its world, another session only those it started. Refused with the reason: a session the owner blocked or leads with the star, a missing folder, sessions being off in Settings, two sessions of one name (the reply lists their ids).
 - `patchbay-wake <name or id> --cancel` takes your own waiting wake out of the queue.
 - With no free place (those waking up count too) it waits in the queue; the reply names its place, and a message comes when it is awake.
-- A session that is awake already gets nothing; the reply names its address for `hc send`.
+- A session that is awake already gets nothing; the reply names its address for `patchbay-tell`.
 - Not ready in 90 seconds, or asking something on its screen (trust, sign-in, a permission): the message is not sent, and the reply says so. The command itself waits up to 115 seconds.
+
+## patchbay-tell
+
+`patchbay-tell <address, name or id> "<message>"` (or `--brief <file>`) writes to a live session, at most 20000 characters. A coordinator writes to any session of its world, another session only to those it started. The message is marked as not the owner's: it lifts no block and answers no question of the owner.
+
+- Refused with the reason, nothing sent: the owner blocked the session or leads it (the star), even when the coordinator says the owner asked; the agent asks something on its screen; the session sleeps or is closed; writing to sessions is off in Settings (that holds for coordinators). Patchbay looks again right before it types, and what it cannot learn counts as "no".
+- While the owner's unfinished text is in the input box, or the box cannot be seen, the message waits and goes by itself, once. The owner sees it over the message box of that session and can stop it. It waits for a day and outlives a restart of Herdr. When it does not go, a message says why.
+- `patchbay-tell <session> --cancel` takes your own waiting message back. The same message twice is not added twice.
+- An outcome Patchbay could not confirm is called so and the message is never typed again.
+- What was passed on, to whom and what became of it stands in the coordinator's chat.
 
 ## patchbay-ask
 

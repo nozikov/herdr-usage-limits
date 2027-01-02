@@ -1,37 +1,56 @@
-import { shared, setShared } from "herdr";
+import { shared } from "herdr";
 import { askerOf } from "../lib/state-summary.js";
-import { unblockTarget, unblockedAnswer, notUnblocked, UNBLOCK_COORDINATOR_ERROR } from "../lib/session-blocks.js";
+import { unblockTarget } from "../lib/session-blocks.js";
+import { LIFT_COORDINATOR_ERROR, WHY_MAX, keptRefusal, ledError, liftAsked, liftAskedAlready, liftRequest, liftTakenBack, longWhyError, noLiftToTakeBack, noWhyError, openLift } from "../lib/block-asks.js";
+import { putAsk, withdrawAsk } from "../lib/owner-asks.js";
+import { ASKS_NOT_READ } from "../lib/owner-ask-request.js";
 import { staleBoot } from "../lib/jump.js";
+import { t } from "../lib/i18n.js";
 import { writeAnswer } from "../io.js";
 import { NOT_LISTED, ANSWER_LATER } from "./agent-asks.js";
-import { forgetBlock } from "./block-news.js";
-import { SESSIONS_BOARD, PARK_REQ } from "./shared.js";
+import { SESSIONS_BOARD } from "./shared.js";
 
-const LIFT_POLL_MS = 250;
-const LIFT_WAIT_MS = 8000;
+const refused = (error) => ({ ok: false, error });
 
-const stillBlocked = (id) => (shared(SESSIONS_BOARD)?.cards ?? []).some((card) => card.id === id && card.parked);
+function asked(view, ask) {
+  const board = shared(SESSIONS_BOARD), config = view.config;
+  if (!config || !Array.isArray(board?.cards) || staleBoot(board, view.keysStart)) return { error: NOT_LISTED };
+  const who = askerOf(config, board.cards, ask);
+  if (who.error || !who.card || !who.coordinator) return { error: LIFT_COORDINATOR_ERROR };
+  return { worldId: who.worldId, ...unblockTarget(board.cards, who.worldId, ask.args?.session) };
+}
 
-async function lifted(id, cx) {
-  for (let waited = 0; waited < LIFT_WAIT_MS; waited += LIFT_POLL_MS) {
-    await cx.sleep(LIFT_POLL_MS);
-    if (!stillBlocked(id)) return true;
-  }
-  return false;
+async function takeBack(view, { worldId, card }) {
+  const open = openLift(view.ownerAsks, worldId, card);
+  if (!open) return refused(noLiftToTakeBack(card));
+  const r = await view.editOwnerAsks((doc) => withdrawAsk(doc, worldId, open.id));
+  return r.error ? refused(r.error) : { ok: true, text: liftTakenBack(card) };
+}
+
+async function put(view, { worldId, card, why }) {
+  const world = view.config.worlds.find((item) => item.id === worldId), project = world.projects.find((item) => item.id === card.projectId);
+  const request = liftRequest(card, { title: t(view.config.language, "asks.lift", { name: card.name }), why, project: project?.name || project?.id });
+  const r = await view.editOwnerAsks((doc) => putAsk(doc, worldId, request, Date.now()));
+  if (r.error) return refused(r.error);
+  return { ok: true, text: r.already ? liftAskedAlready(card) : liftAsked(card) };
+}
+
+function whyRefused({ doc, worldId, card, why }) {
+  if (card.star) return ledError(card);
+  if (!why) return noWhyError(card);
+  return why.length > WHY_MAX ? longWhyError : keptRefusal(doc, worldId, { card, why }, Date.now());
 }
 
 export const agentUnblockMethods = {
   async unblockResult(ask, cx) {
-    const board = shared(SESSIONS_BOARD), config = this.config;
-    if (!config || !Array.isArray(board?.cards) || staleBoot(board, this.keysStart)) return { ok: false, error: NOT_LISTED };
-    const who = askerOf(config, board.cards, ask);
-    if (who.error || !who.card || !who.coordinator) return { ok: false, error: UNBLOCK_COORDINATOR_ERROR };
-    const { card, error } = unblockTarget(board.cards, who.worldId, ask.args?.session);
-    if (error) return { ok: false, error };
-    setShared(PARK_REQ, { at: Date.now(), id: card.id, kind: "unpark" });
-    if (!(await lifted(card.id, cx))) return { ok: false, error: notUnblocked(card) };
-    forgetBlock(card.id);
-    return { ok: true, text: unblockedAnswer(card) };
+    const { worldId, card, error } = asked(this, ask);
+    if (error) return refused(error);
+    await this.ownerAsksInTime(cx);
+    if (!this.ownerAsks) return refused(ASKS_NOT_READ);
+    if (ask.args?.cancel === true) return takeBack(this, { worldId, card });
+    const why = String(ask.args?.why ?? "").trim();
+    const refusal = whyRefused({ doc: this.ownerAsks, worldId, card, why });
+    return refusal ? refused(refusal) : put(this, { worldId, card, why });
   },
 
   unblockAnswer(ask, cx, name) {

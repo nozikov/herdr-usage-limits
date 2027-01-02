@@ -24,26 +24,32 @@ const failedBecause = (entry, target) => {
 };
 
 const holdOf = (entry) => {
+  if (entry.byBlock) return "heldByBlock";
+  if (entry.marking) return "heldByDisk";
   if (entry.noRoomSince !== undefined) return "noRoom";
   return entry.draft ? "draft" : null;
 };
+const HELD = new Set(["heldByBlock", "heldByDisk"]);
+const holdShown = (language, hold) => (HELD.has(hold) ? { held: t(language, `asks.${hold}`) } : { [hold]: true });
 const heldAnswers = (view) => (view.reportsWaiting ?? []).filter((entry) => entry.ask && holdOf(entry));
 const holdFor = (view, worldId, ask) => heldAnswers(view).find((entry) => entry.worldId === worldId && entry.ask.id === ask.id && entry.ask.at === ask.answer?.at);
 export const roomSignature = (view) => heldAnswers(view).map((entry) => `${keyOf(entry)}/${holdOf(entry)}`).join();
+
+export const languageOf = (view) => view.config?.language ?? null;
 
 export const ownerAnswersMethods = {
   asksWithRoom(worlds) {
     if (!roomSignature(this)) return worlds;
     const shown = (worldId) => (ask) => {
       const entry = holdFor(this, worldId, ask);
-      return entry ? { ...ask, answer: { ...ask.answer, [holdOf(entry)]: true } } : ask;
+      return entry ? { ...ask, answer: { ...ask.answer, ...holdShown(this.config?.language, holdOf(entry)) } } : ask;
     };
     return Object.fromEntries(Object.entries(worlds).map(([worldId, asks]) => [worldId, asks.map(shown(worldId))]));
   },
 
   tellOfRoom() {
-    const now = roomSignature(this);
-    if (now === (this.roomTold ?? "")) return;
+    const now = roomSignature(this), isSaidInAnother = this.asksSaidIn !== undefined && this.asksSaidIn !== languageOf(this) && this.ownerAsks && areAsksFresh(this);
+    if (now === (this.roomTold ?? "") && !isSaidInAnother) return;
     this.roomTold = now;
     this.publishOwnerAsks();
   },

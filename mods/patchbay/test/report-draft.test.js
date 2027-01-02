@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { diskWatch, turns } from "./disk-at-rest.mjs";
 import { H, resetHost } from "./stubs/ui.mjs";
 import { emptyQueue } from "../lib/start-queue.js";
 import { parseConfig } from "../lib/config.js";
@@ -26,9 +27,8 @@ const file = join(app, "data/patchbay/reports-waiting.json");
 mock.timers.enable({ apis: ["Date"], now: NOW });
 after(() => { mock.timers.reset(); rmSync(app, { recursive: true, force: true }); });
 
-const turns = async (count) => { for (let i = 0; i < count; i++) await new Promise((resolve) => setImmediate(resolve)); };
-const settled = () => turns(120);
-const cx = { spawn(f) { Promise.resolve().then(() => f(cx)); }, sleep: (ms) => (isPatient && ms >= REPORT_SEND_WAIT_MS ? new Promise(() => {}) : turns(40)) };
+const disk = diskWatch(), settled = () => disk.atRest();
+const cx = { spawn(f) { Promise.resolve().then(() => f(cx)); }, sleep: (ms) => (isPatient && ms >= REPORT_SEND_WAIT_MS ? new Promise(() => {}) : disk.atRest(40)) };
 const sent = () => H.hcs.filter((args) => args[0] === "send").map((args) => args[4]);
 const looks = (verb) => H.hcs.filter((args) => args[0] === verb).length;
 const report = (text) => v.agentAnswer({ kind: "report", terminal: "t12", cwd: "/w/backend", args: { text } }, cx);
@@ -61,7 +61,7 @@ async function startMods() {
   v.editOwnerAsks = async (edit) => { v.ownerAsks = edit(v.ownerAsks); return v.ownerAsks; };
   v.initAgentAsks({ spawn() {}, timer: { every() {} } });
   v.queue = emptyQueue();
-  await v.takeReportsFromDisk();
+  await disk.add(v).takeReportsFromDisk();
 }
 async function startHerdr(...sessions) {
   resetHost({ home: "/h", appHome: app, hcResult: host, exec, terminals: ["t12", "t3"].map((address) => ({ address, state: "live" })), agents: [{ address: "t3", status: "idle" }] });
@@ -71,6 +71,8 @@ async function startHerdr(...sessions) {
 async function tick(ms = 5000) { mock.timers.tick(ms); v.reportsTick(cx); await settled(); }
 
 beforeEach(async () => {
+  await settled();
+  disk.forget();
   mock.timers.setTime(NOW);
   rmSync(join(app, "data"), { recursive: true, force: true });
   [box, suggests, hasStyles, log, onSend, isPatient] = ["", false, true, [], () => OK, false];

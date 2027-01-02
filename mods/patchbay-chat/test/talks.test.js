@@ -125,6 +125,14 @@ test("an answer held by a block put after it says so and can be sent all the sam
   assert.ok(!shown(at - 5).includes(T["talks.held"]));
 });
 
+test("an answer that waits because its session is blocked says so in Patchbay's words and can be sent by a press", () => {
+  const b = talk("k2", { parked: 5, state: "idle" }), held = "Waits: the session is blocked";
+  publish([b], [ask("q1", b, { answer: { text: "Yes", at: Date.now(), held } })]);
+  c.askChosen.set("fw", "q1");
+  const { texts } = list();
+  assert.ok(texts.includes(held) && texts.includes(c.tk.text.sendNow));
+});
+
 test("a question belongs to a session by its id alone: another one with the same name and address is not it", () => {
   const b = talk("k2");
   publish([{ ...b, id: "k9" }], [ask("q1", b)]);

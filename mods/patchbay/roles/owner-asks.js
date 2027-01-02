@@ -2,9 +2,12 @@ import { shared } from "herdr";
 import { readOwnerAsks, writeOwnerAsks } from "../io.js";
 import { askerOf } from "../lib/state-summary.js";
 import { staleBoot } from "../lib/jump.js";
-import { TO_SESSION, parseAsks, serializeAsks, putAsk, changeAsk, withdrawAsk, dismissAsk, answerAsk, takeBack, isOf, openAsks, sharedAsks, askLines } from "../lib/owner-asks.js";
-import { askRequest, askedSession, listedText, alreadyText, dismissedText, ASKS_ITSELF, ASK_COORDINATOR_ERROR, ASK_UNSAVED_ERROR, ASK_STARRED_ERROR, TALK_ASKED, answerGoesTo, takenOffText, notYours, ASKS_NOT_READ, ASK_LIMITS } from "../lib/owner-ask-request.js";
+import { TO_SESSION, isLift, parseAsks, serializeAsks, putAsk, changeAsk, withdrawAsk, isOf, openAsks, sharedAsks, askLines } from "../lib/owner-asks.js";
+import { askRequest, askedSession, listedText, alreadyText, dismissedText, ASKS_ITSELF, ASK_COORDINATOR_ERROR, ASK_UNSAVED_ERROR, ASK_STARRED_ERROR, TALK_ASKED, answerGoesTo, takenOffText, notYours, ASKS_NOT_READ } from "../lib/owner-ask-request.js";
 import { areAsksFresh, lastSaved, tellAsksSaved } from "./asks-fresh.js";
+import { languageOf } from "./owner-answers.js";
+import { t } from "../lib/i18n.js";
+import { wordsOnNeed } from "../lib/words-on-need.js";
 import { saveInTurn } from "./save-in-turn.js";
 import { SESSIONS_BOARD, OWNER_ASKS } from "./shared.js";
 import { NOT_LISTED } from "./agent-asks.js";
@@ -19,6 +22,7 @@ function asking(view, ask) {
   return who.error ? { error: ASK_COORDINATOR_ERROR } : { ...who, cards: board.cards };
 }
 
+const asksToLift = (worlds) => Object.values(worlds).some((asks) => asks.some(isLift));
 const refOf = ({ id, name, address }) => ({ id, name, address: address ?? null });
 const askNow = (view, worldId, id) => openAsks(view.ownerAsks, worldId).find((ask) => ask.id === id);
 
@@ -31,11 +35,6 @@ function questionAsker(view, ask) {
 
 function mayTouch(view, { worldId, own }, id) {
   return !own || openAsks(view.ownerAsks, worldId).some((ask) => ask.id === id && ask.own === true && isOf(ask.session, own));
-}
-
-function verdictGiver(view, ask) {
-  const who = asking(view, ask);
-  return who.error || who.coordinator ? who : { error: ASK_COORDINATOR_ERROR };
 }
 
 function aimed({ session, card, own }, direct) {
@@ -69,11 +68,8 @@ const saveLatest = (view) => saveInTurn(view, "asksWriting", () => writeOwnerAsk
 
 const ACTIONS = { put, change, done };
 
-const VERDICTS = {
-  answer: (doc, worldId, args) => answerAsk(doc, worldId, args.id, String(args.text ?? "").slice(0, ASK_LIMITS.answer), Date.now()),
-  dismiss: (doc, worldId, args) => dismissAsk(doc, worldId, args.id, Date.now()),
-  back: (doc, worldId, args) => takeBack(doc, worldId, args.id),
-};
+const liftInWords = (language) => (ask) => (isLift(ask) ? { ...ask, text: t(language, "asks.lift", { name: ask.session.name }) } : ask);
+const liftsInWords = (worlds, language) => Object.fromEntries(Object.entries(worlds).map(([worldId, asks]) => [worldId, asks.map(liftInWords(language))]));
 
 export const ownerAsksMethods = {
   async loadOwnerAsks() {
@@ -94,10 +90,11 @@ export const ownerAsksMethods = {
   },
 
   publishOwnerAsks() {
-    const worlds = this.asksWithRoom(sharedAsks(this.ownerAsks));
+    const worlds = liftsInWords(this.asksWithRoom(sharedAsks(this.ownerAsks)), this.config?.language);
+    this.asksSaidIn = languageOf(this);
     if (!Object.keys(worlds).length && !shared(OWNER_ASKS)) return;
     (this.published ??= {})[OWNER_ASKS] ??= JSON.stringify(shared(OWNER_ASKS));
-    this.share(OWNER_ASKS, { worlds });
+    this.share(OWNER_ASKS, { worlds, ...(asksToLift(worlds) ? { words: wordsOnNeed(this.config?.language, "asks") } : {}) });
   },
 
   async editOwnerAsks(edit) {
@@ -123,17 +120,6 @@ export const ownerAsksMethods = {
     if (request.id && !mayTouch(this, who, request.id)) return refused(notYours(request.id));
     const about = who.own ? { session: who.own } : askedSession(who.cards, who.worldId, request.session);
     return about.error ? refused(about.error) : ACTIONS[request.action](this, { ...who, ...about }, request);
-  },
-
-  async verdictAnswer(ask, cx) {
-    await this.ownerAsksInTime(cx);
-    const who = verdictGiver(this, ask);
-    const verdict = Object.hasOwn(VERDICTS, ask.args?.action) ? VERDICTS[ask.args.action] : null;
-    if (who.error || !verdict) return refused(who.error ?? "Unknown verdict.");
-    const r = await this.editOwnerAsks((doc) => verdict(doc, who.worldId, ask.args));
-    if (r.error) return refused(r.error);
-    this.reportsTick(cx);
-    return { ok: true, text: "" };
   },
 
   ownerAskLines(worldId, now) {

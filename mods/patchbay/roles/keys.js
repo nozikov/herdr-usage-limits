@@ -117,6 +117,7 @@ const keysPulse = pulse("keys", [
   { name: "tasks", step: (view, cx) => view.tasksTick(cx) },
   { name: "side", step: (view, cx) => view.sideTick(cx), sign: sideSign },
   { name: "ideas acts", step: (view, cx) => view.ideasActTick(cx) },
+  { name: "owner verdicts", step: (view, cx) => view.verdictsTick(cx) },
   { name: "queue acts", step: (view, cx) => view.queueActsTick(cx) },
   { name: "visits", step: (view) => view.visitsTick() },
   { name: "config", step: (view, cx) => view.configTick(cx) },

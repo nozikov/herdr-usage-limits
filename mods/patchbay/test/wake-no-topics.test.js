@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { H, resetHost } from "./stubs/ui.mjs";
+import { diskAtRest } from "./disk-at-rest.mjs";
 import { parseConfig } from "../lib/config.js";
 import { fallAsleep } from "../lib/asleep-store.js";
 import { parseAsks } from "../lib/owner-asks.js";
@@ -17,11 +18,12 @@ const CONV = "0a1b2c3d-2222-4222-8333-444455556667", FOLDER = "/w/product";
 const CFG = parseConfig(JSON.stringify({ version: 1, language: "en", defaultAgent: "claude", worlds: [{ id: "fw", name: "Eastley", projects: [{ id: "product", folder: FOLDER }] }] }), "/h");
 const COORD = { id: "c1", name: "Coordinator", worldId: "fw", coordinates: "fw", projectId: null, address: "t3", state: "idle", agent: "claude", lastAt: 10, children: [], cwd: "/h" };
 const FLAGS = ["--permission-mode", "plan"];
-const HELD_FOR_EVER_MS = 200;
+const HELD_FOR_EVER_MS = 200, QUIET_TURNS = 50;
 async function settled() {
   for (let seen = -1; seen !== jobs.length;) {
     seen = jobs.length;
     await Promise.race([Promise.all(jobs), new Promise((resolve) => { setTimeout(resolve, HELD_FOR_EVER_MS); })]);
+    await diskAtRest(QUIET_TURNS);
   }
 }
 const jobs = [];

@@ -1,8 +1,10 @@
+import * as fs from "fs/promises";
 import { exec } from "herdr";
-import { PERMITS_FILE } from "../lib/coordinator-permits.js";
+import { PERMITS_FILE, PERMIT_FILES } from "../lib/coordinator-permits.js";
 import { NOTES_ARCHIVE } from "../lib/notebook.js";
 
-const WRITTEN_COPY = `${PERMITS_FILE}.patchbay`;
+const WRITTEN_COPY = ".patchbay";
+const KEPT = "kept ";
 const CHANGED = "changed ";
 const BEGAN = "began";
 
@@ -10,10 +12,8 @@ const SCRIPT = `set -e
 dir=$1
 notes=$2
 notes_text=$3
-stale=$4
-permits=$5
-written=$6
-shift 6
+permits=$4
+shift 4
 fresh=
 trap '[ -z "$fresh" ] || rm -f "$fresh"' EXIT
 put() {
@@ -31,8 +31,10 @@ while [ "$#" -gt 0 ]; do
   text=$2
   shift 2
   case $name in */*) mkdir -p "$dir/\${name%/*}" ;; esac
-  if [ "$name" = "$permits" ] && [ -e "$dir/$name" ] && ! cmp -s "$dir/$name" "$dir/$written"; then
-    printf '%s' "$text" | cmp -s - "$dir/$name" || { echo kept; continue; }
+  written=
+  case " $permits " in *" $name "*) written=$name${WRITTEN_COPY} ;; esac
+  if [ -n "$written" ] && [ -e "$dir/$name" ] && ! cmp -s "$dir/$name" "$dir/$written"; then
+    printf '%s' "$text" | cmp -s - "$dir/$name" || { echo "${KEPT}$name"; continue; }
   fi
   if [ ! -e "$dir/$name" ]; then
     put "$dir/$name" "$text"
@@ -40,25 +42,30 @@ while [ "$#" -gt 0 ]; do
     put "$dir/$name" "$text"
     echo "changed $name"
   fi
-  [ "$name" != "$permits" ] || put "$dir/$written" "$text"
+  [ -z "$written" ] || put "$dir/$written" "$text"
 done
-[ -e "$dir/$notes" ] || printf '%s' "$notes_text" > "$dir/$notes"
-if [ -n "$stale" ] && cmp -s "$dir/$stale" "$dir/$written"; then rm "$dir/$stale" "$dir/$written"; fi`;
+[ -e "$dir/$notes" ] || printf '%s' "$notes_text" > "$dir/$notes"`;
+
+const namesAfter = (lines, mark) => lines.filter((line) => line.startsWith(mark)).map((line) => line.slice(mark.length));
 
 function outcomeOf(r) {
   const stderr = String(r?.stderr ?? "").trim();
   const stdout = String(r?.stdout ?? "").trim();
   const lines = stdout.split("\n");
-  const names = lines.filter((line) => line.startsWith(CHANGED)).map((line) => line.slice(CHANGED.length));
+  const names = namesAfter(lines, CHANGED), kept = namesAfter(lines, KEPT);
   const changed = names.length ? { changed: names } : {};
   if (r?.code !== 0) return { ok: false, error: stderr || stdout || `exit ${r?.code}`, ...changed };
-  return { ok: true, ...(lines.includes("kept") ? { kept: true } : {}), ...(lines.includes(BEGAN) ? { began: true } : {}), ...changed };
+  return { ok: true, ...(kept.length ? { kept } : {}), ...(lines.includes(BEGAN) ? { began: true } : {}), ...changed };
 }
 
-export async function writeCoordinatorFiles(folder, files, notes, stalePermits = "") {
+export async function asksByItsList(folder) {
+  try { return JSON.parse(await fs.readFile(`${folder}/${PERMITS_FILE}`, "utf8")).permissions.ask.length > 0; } catch { return false; }
+}
+
+export async function writeCoordinatorFiles(folder, files, notes) {
   const pairs = Object.entries(files).flat();
   try {
-    const r = await exec("sh", ["-c", SCRIPT, "sh", folder, notes.path, notes.text, stalePermits, PERMITS_FILE, WRITTEN_COPY, ...pairs], { timeout: 10000 });
+    const r = await exec("sh", ["-c", SCRIPT, "sh", folder, notes.path, notes.text, PERMIT_FILES.join(" "), ...pairs], { timeout: 10000 });
     return outcomeOf(r);
   } catch (error) {
     return { ok: false, error: String(error?.message ?? error) };

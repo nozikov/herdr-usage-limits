@@ -78,6 +78,9 @@ const ON_ROW = {
   page: (chat, row) => chat.pressPage(row),
   worked: (chat, row) => chat.toggleWork(row),
   brief: flipOpened,
+  toldmany: flipOpened,
+  toldone: flipOpened,
+  toldopen: (chat, row) => chat.openTold(row.note),
   report: flipOpened,
   reportopen: (chat, row) => (onOpenButton(chat) ? chat.openLetterSession(row.card) : flipOpened(chat, { id: row.of })),
   fold: (chat, row, rows) => {

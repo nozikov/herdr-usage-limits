@@ -1,10 +1,10 @@
 import { div, svg } from "gpui-kit";
 import { v_flex, h_flex, Input } from "gpui-base";
 import { say } from "../phrases.js";
-import { askAge, askState } from "../asks.js";
+import { askAge, askState, isLift, liftUnder } from "../asks.js";
 import { askedState, goesToSession, isHeld, isWorking } from "../talks.js";
 import { ownAnswerKey } from "../chat/asks.js";
-import { cardRoom, stripRoom } from "../asks-room.js";
+import { BOTH_REASONS, cardRoom, stripRoom } from "../asks-room.js";
 import { designPx } from "../zoom.js";
 import { BTN, chevron, rBox, tint } from "./look.js";
 import { led } from "./led.js";
@@ -36,6 +36,7 @@ function head(chat, tk, shown) {
 function under(tk, ask, { state, now, talk, open }) {
   const c = tk.color, T = tk.text;
   if (state) return div().w_full().truncate().text_size(12).text_color(state.failed ? c.wait : c.fg3).child(state.words);
+  if (isLift(ask)) return div().w_full().when(!open, (el) => el.truncate()).text_size(12).text_color(c.fg3).child(liftUnder(T, ask, now));
   return div().w_full().when(!open, (el) => el.truncate()).text_size(12).text_color(c.fg3).child([ask.session?.name, askAge(T, now - ask.at), askedState(T, talk)].filter(Boolean).join(" · "));
 }
 
@@ -68,7 +69,11 @@ const ownField = (tk, ask, input) => h_flex().flex_1().min_w(OWN_MIN_W).h(BTN).p
 
 const wordy = ({ options }) => options.length > FEW_OPTIONS || options.some((o) => o.length > SHORT_OPTION);
 
+const liftActs = (chat, tk, ask) => actsRow(["lift", "keep"].map((action, i) => button(`pb-ask-${action}-${ask.id}`, tk.text[`asks.${action}`],
+  { kind: i ? "plain" : "primary", onClick: (_e, cx) => chat.settleLift(action, ask, cx) }, tk)));
+
 function answers(chat, tk, ask, { shown, room }) {
+  if (isLift(ask)) return liftActs(chat, tk, ask);
   const ready = ask.options.map((o, i) => button(`pb-ask-${ask.id}-${i}`, o, { kind: i ? "plain" : "primary", wraps: true, onClick: (_e, cx) => chat.answerOwner(ask.id, o, cx) }, tk));
   const own = [ownField(tk, ask, shown.input),
     button(`pb-ask-drop-${ask.id}`, tk.text.remove, { kind: "ghost", onClick: (_e, cx) => chat.tellVerdict("dismiss", ask.id, "", cx) }, tk)];
@@ -86,7 +91,16 @@ function resend(chat, tk, ask, state) {
 
 const saidLine = (tk, state) => div().w_full().text_size(13).text_color(tk.color.fg).child(say(tk.text, "asks.yours", { text: state.text }));
 
+const reason = (tk, { label, text, ink }) => div().w_full().max_w(WHY_MAX_W).text_size(13).text_color(ink)
+  .child(div().text_size(12).text_color(tk.color.fg3).child(label)).child(text);
+
+const liftReasons = (tk, { lift, why }) => [
+  reason(tk, { label: tk.text["asks.yourReason"], text: lift.reason || tk.text["card.noReason"], ink: tk.color.fg2 }),
+  reason(tk, { label: tk.text["asks.coordinatorWhy"], text: why, ink: tk.color.fg }),
+];
+
 function textToRead(tk, ask, state) {
+  if (isLift(ask)) return liftReasons(tk, ask);
   const why = ask.why ? [div().max_w(WHY_MAX_W).text_size(13).text_color(tk.color.fg2).child(ask.why)] : [];
   return (state?.failed || state?.held) && state.text ? [...why, saidLine(tk, state)] : why;
 }
@@ -116,7 +130,7 @@ function questions(chat, tk, shown) {
   const { asks, opened } = shown, at = asks.findIndex((ask) => ask.id === opened);
   if (at < 0) return listed(chat, tk, asks, { shown, id: "pb-asks-list", most: stripRoom(chat.height) });
   const before = asks.slice(0, at), after = asks.slice(at + 1), { text, ...sizes } = chat.askSizes.get(opened) ?? {};
-  const room = cardRoom({ height: chat.height, row: tk.size.row2, ...sizes, text: asks[at].why || asks[at].answer ? text : 0, before: before.length, after: after.length });
+  const room = cardRoom({ height: chat.height, row: tk.size.row2, ...sizes, text: asks[at].why || asks[at].answer ? text : 0, ...(isLift(asks[at]) ? { least: BOTH_REASONS } : {}), before: before.length, after: after.length });
   return [...listed(chat, tk, before, { shown, id: "pb-asks-before", most: room.before }),
     item(chat, tk, asks[at], { shown, room }),
     ...listed(chat, tk, after, { shown, id: "pb-asks-after", most: room.after })];

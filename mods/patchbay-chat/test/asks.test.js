@@ -1,21 +1,17 @@
 import "./stubs/hooks.mjs";
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, readdirSync, renameSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { state } from "./stubs/ui.mjs";
 import { chat } from "./rows-snapshot.mjs";
 
-const ASK_NAME = /^\d{13}-\d+-[0-9a-f]{8}$/;
 const { askState } = await import("../asks.js");
 const { UNSENT_WORDS } = await import("../en-words-unsent.js");
 const { asksStrip } = await import("../ui/asks.js");
-const { OWNER_ASKS, PREFS, SESSIONS, MENU_ACT, TALKS } = await import("../chat/shared.js");
+const { OWNER_ASKS, OWNER_VERDICTS, PREFS, SESSIONS, MENU_ACT, TALKS } = await import("../chat/shared.js");
 const MIN = 60000;
 const VIDEO = { id: "s1", name: "484 Year video", address: "t9" };
 const ask = (id, over = {}) => ({ id, text: `Question ${id}?`, why: `Why ${id}`, options: ["Yes", "No"], session: VIDEO, at: Date.now() - 40 * MIN, ...over });
-let c, cx, home, waits;
+let c, cx, waits;
 
 function publish(asks, world = "fw") { state.shared[OWNER_ASKS] = { worlds: asks.length ? { [world]: asks } : {} }; }
 
@@ -29,13 +25,11 @@ function draw() {
   return { texts, ids, clicks };
 }
 const draw0 = () => assert.equal(asksStrip(c, c.tk, cx), null);
-const verdicts = () => readdirSync(join(home, "data/patchbay/agent-asks")).sort().map((f) => ({ f, ...JSON.parse(readFileSync(join(home, "data/patchbay/agent-asks", f), "utf8")) }));
+const verdicts = () => state.shared[OWNER_VERDICTS] ?? [];
 
 beforeEach(() => {
-  home = mkdtempSync(join(tmpdir(), "chat-asks-"));
   waits = [];
-  Object.assign(state, { appHome: home, sets: [], agents: [{ address: "t1", status: "idle", tab: "tab1", app: "claude" }],
-    exec: async (cmd, args) => { if (cmd === "mv") renameSync(...args); return { code: 0 }; },
+  Object.assign(state, { sets: [], agents: [{ address: "t1", status: "idle", tab: "tab1", app: "claude" }],
     shared: { [SESSIONS]: { rows: [{ address: "t1", coordinates: "fw" }, { address: "t2" }] } } });
   c = chat({ addr: "t1", phase: "ready", kind: "claude", height: 800, box: { focus() { c.focusBack = true; } } });
   c.status = () => "idle";
@@ -83,14 +77,13 @@ test("folding is remembered beside the chat's other settings", () => {
   assert.deepEqual(state.shared[PREFS], { codeWrap: false, asksFolded: true });
 });
 
-test("an answer goes to Patchbay as a file it can take whole, the next question opens and the keys return to the message box", async () => {
+test("an answer goes to Patchbay through Herdr's memory, not a file a terminal could write, the next question opens and the keys return to the message box", async () => {
   publish([ask("q1"), ask("q2")]);
   c.answerOwner("q1", " Yes ", cx);
   await Promise.all(waits);
   const [v] = verdicts();
-  assert.match(v.f.slice(0, -5), ASK_NAME);
-  assert.deepEqual([v.kind, v.terminal, v.args], ["verdict", "t1", { action: "answer", id: "q1", text: "Yes" }]);
-  assert.ok(v.until > v.at);
+  assert.deepEqual([v.world, v.action, v.id, v.text], ["fw", "answer", "q1", "Yes"]);
+  assert.ok(v.key && v.at <= Date.now());
   const { texts } = draw();
   assert.ok(texts.includes("Sending… Yes") && texts.includes("Why q2"));
   assert.equal(c.focusBack, true);
@@ -102,7 +95,7 @@ test("a second press before Patchbay took the first does not send twice; an empt
   c.answerOwner("q1", "Yes", cx);
   c.answerOwner("q1", "No", cx);
   await Promise.all(waits);
-  assert.deepEqual(verdicts().map((v) => v.args.text), ["Yes"]);
+  assert.deepEqual(verdicts().map((v) => v.text), ["Yes"]);
 });
 
 test("the question stays until its answer is delivered, and says why it did not go", () => {
@@ -123,7 +116,7 @@ test("an answer taken back leaves the question free to be answered at once", asy
   assert.ok(!draw().texts.some((x) => x.startsWith("Sending")));
   c.answerOwner("q1", "No", cx);
   await Promise.all(waits);
-  assert.deepEqual(verdicts().map((v) => v.args.action), ["back", "answer"]);
+  assert.deepEqual(verdicts().map((v) => v.action), ["back", "answer"]);
 });
 
 test("an answer Patchbay never took is said to be lost, and can be given again", () => {
@@ -153,7 +146,7 @@ test("Enter in the own answer sends it", async () => {
   c.askInputs.get("fw/q1").set_value("Tomorrow");
   c.askInputs.get("fw/q1").submit({}, cx);
   await Promise.all(waits);
-  assert.equal(verdicts()[0].args.text, "Tomorrow");
+  assert.equal(verdicts()[0].text, "Tomorrow");
 });
 
 test("a press on the opened question closes it, and nothing opens by itself after that", () => {
@@ -224,17 +217,36 @@ test("an opened question is as tall as its words, with «Open session» level wi
   assert.ok(has(folded, "h", c.tk.size.row2) && has(folded, "items_center") && !has(folded, "min_h", c.tk.size.row2));
 });
 
-test("the topic's own chat gives the owner's word from the coordinator's folder, never as the topic itself", async () => {
+test("the topic's own chat gives the owner's word about its world's question", async () => {
   const session = { id: "k1", name: "Export", address: "t2" };
   state.shared[TALKS] = { worlds: { fw: [{ ...session, state: "done", talk: true }] } };
   publish([ask("q1", { to: "session", session })]);
   c.addr = "t2";
   c.answerOwner("q1", "Yes", cx);
   await Promise.all(waits);
-  assert.deepEqual(verdicts().map((v) => [v.terminal, v.cwd]), [[null, "/h/.herdr/coordinators/fw"]]);
+  assert.deepEqual(verdicts().map((v) => [v.world, v.id]), [["fw", "q1"]]);
 });
 
 test("an answer held by the owner's own text in the terminal says what it waits for and what it says", () => {
   const held = { id: "q1", text: "Merge?", options: [], answer: { text: "Yes", at: 1, draft: true } };
   assert.equal(askState(UNSENT_WORDS, held, null, { busy: false }).words, "Waits: your text is in the terminal · Yes");
+});
+
+const LIFT = { text: "Lift the block on “Event posters”?", why: "The poster came", options: [], lift: { parkedAt: Date.now() - 2 * 24 * 60 * MIN, reason: "No poster yet", project: "backend" } };
+
+test("a request to lift a block shows both reasons and two buttons, and no field for an own answer", () => {
+  publish([ask("q1", LIFT), ask("q2")]);
+  const { texts, ids } = draw();
+  for (const words of ["You blocked it because", "No poster yet", "The coordinator asks to lift it because", "The poster came", "backend · blocked 2 d ago · asks for 40 min", "Lift the block", "Keep it"]) assert.ok(texts.includes(words), words);
+  assert.ok(ids.includes("pb-ask-lift-q1") && ids.includes("pb-ask-keep-q1") && !ids.includes("pb-ask-drop-q1"));
+  assert.equal(c.askInputs.size, 0);
+});
+
+test("the button goes once, the request says it is on its way, and the next question opens", () => {
+  publish([ask("q1", LIFT), ask("q2")]);
+  const [one] = state.shared[OWNER_ASKS].worlds.fw;
+  c.settleLift("lift", one, cx); c.settleLift("keep", one, cx);
+  assert.deepEqual(verdicts().map((v) => [v.action, v.id]), [["lift", "q1"]]);
+  const { texts } = draw();
+  assert.ok(texts.includes("Sending… Lift the block") && texts.includes("Why q2"));
 });

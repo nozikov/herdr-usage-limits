@@ -19,12 +19,8 @@ export function blockedOnTask(cards, { worldId, projectId, key }) {
 
 export function blockedTaskError(card) {
   const place = card.address ? ` (${card.address})` : "";
-  return `The owner blocked the session ${nameWords(card)}${place} on this task: ${reasonWords(card.parked.reason)}. Nothing was started. Only when the owner asks you to: patchbay-unblock ${refOf(card)}, then go on in that session.`;
+  return `The owner blocked the session ${nameWords(card)}${place} on this task: ${reasonWords(card.parked.reason)}. Nothing was started. To ask the owner to lift the block: patchbay-unblock ${refOf(card)} --why "<why now>"; then go on in that session.`;
 }
-
-export const UNBLOCK_COORDINATOR_ERROR = "Only the coordinator of the session's world can lift a block, and only when the owner asks.";
-export const unblockedAnswer = (card) => `The block on ${nameWords(card)} is lifted (it was: ${reasonWords(card.parked.reason)}).`;
-export const notUnblocked = (card) => `Patchbay did not confirm it; check with patchbay-state whether ${nameWords(card)} is still blocked.`;
 
 export function unblockTarget(cards, worldId, ref) {
   const own = (cards ?? []).filter((card) => card.worldId === worldId && !isCoordinator(card));

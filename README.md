@@ -181,7 +181,8 @@ want them.
 Removal leaves these behind; delete them yourself if you want them gone:
 
 - your worlds, settings and copies of conversations: `~/.config/herdr-app/data/patchbay`, `~/.local/share/patchbay`
-  and `~/.herdr/coordinators`;
+  and `~/.herdr/coordinators` (each coordinator's notes and rules, with the files that forbid an agent started there to type
+  into terminals: `.claude/settings.json`, `.codex/rules/patchbay.rules`, `opencode.json`);
 - the mods' own folders `~/.config/herdr-app/data/patchbay-*` and `data/usage-limits`, and the `patchbay.*` and
   `usage-limits.*` keys in `~/.config/herdr-app/shared.json`;
 - the backups in `~/.config/herdr-app/.patchbay-backup`;
@@ -201,7 +202,7 @@ Removal leaves these behind; delete them yourself if you want them gone:
 Mods are programs with your user's rights, so read this before you install.
 
 - **Your agents**, in Herdr terminals. New agents start asking before they run commands or change files, where the agent can: Claude Code and Codex are started in their asking mode and Antigravity asks by its own rules. **OpenCode and Pi do not ask**: Pi has no such mode; OpenCode asks only if you tell it to in `~/.config/opencode/opencode.json` (`{"permission": {"edit": "ask", "bash": "ask"}}`, then `opencode service restart`). Full access is yours to turn on, per session or for all in Settings → General.
-  With **Ask**, a Claude Code coordinator still does its ordinary work without questions: Patchbay's own commands, reading and messaging terminals, reading the files and git history of its world's projects (of `git diff`, only the forms that name no path), and writing in its own folder. It asks for everything else, and always for secrets, unblocking, keys sent into a terminal, `hc send --force`, push and delete. The list is written only into the coordinator's folder (`.claude/settings.json`), never into your own settings; it works once you accept that folder's trust question. It cannot edit that list itself. It guards against mistakes and is not a security boundary: `hc send` types and presses Enter in any terminal, an ordinary shell included, so a coordinator can run a command there without being asked. The sessions it starts ask as usual, and a coordinator running another agent asks by that agent's own rules.
+  With **Ask**, a Claude Code coordinator still does its ordinary work without questions: Patchbay's own commands, reading terminals, writing to sessions through Patchbay, reading the files and git history of its world's projects (of `git diff`, only the forms that name no path), and writing in its own folder. It asks for everything else, and always for secrets, push and delete. The list is written only into the coordinator's folder (`.claude/settings.json`), never into your own settings; it works once you accept that folder's trust question. It cannot edit that list itself. Typing into a terminal past Patchbay (`hc send`, `hc keys`) is forbidden to Claude Code, OpenCode and Codex coordinators with full access too, by files in the same folder (Codex follows them only when it trusts the folder); with other agents only the coordinator's rules say so. It guards against mistakes and is not a security boundary: a command wrapped in a script gets past it. The sessions it starts ask as usual, and a coordinator running another agent asks by that agent's own rules.
 - **git**, **gh** and **rg** in your project folders; **lsof** and **ps** to find servers and processes.
 - **Your agents' own logs** under your home folder, to show chats and history.
 - **The network:** GitHub, GitLab and Jira for tasks, `git fetch` to your repositories' servers, the usage pages of

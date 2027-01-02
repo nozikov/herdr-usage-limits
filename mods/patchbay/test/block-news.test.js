@@ -41,7 +41,7 @@ const BLOCKED = blockedText(card(), "Думаем", "app");
 const FREE = unblockedText(card(), "app");
 
 test("the words name the session, its address, project, task and reason, and how to lift the block", () => {
-  assert.equal(BLOCKED, '[Patchbay] The owner blocked the session "512 Shelf tour" (t5, project app, task #512): Думаем. Leave it alone: do not type into it, continue its work or start it anew until the owner lifts the block. Only when the owner asks you to lift it: patchbay-unblock t5. Nothing to answer.');
+  assert.equal(BLOCKED, '[Patchbay] The owner blocked the session "512 Shelf tour" (t5, project app, task #512): Думаем. Leave it alone: do not type into it, continue its work or start it anew until the owner lifts the block. To ask the owner to lift it: patchbay-unblock t5 --why "<why now>". Nothing to answer.');
   assert.match(blockedText(card({ address: null, task: null }), "", null), /"512 Shelf tour": no reason given\. .*patchbay-unblock "512 Shelf tour"/);
   assert.equal(FREE, '[Patchbay] The session "512 Shelf tour" (t5, project app, task #512) is no longer blocked.');
 });

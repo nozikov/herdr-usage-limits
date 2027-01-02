@@ -1,4 +1,3 @@
-import { PERMITS_FILE } from "./coordinator-permits.js";
 import { coordinatorRole } from "./coordinator-role.js";
 import { NOTES_INDEX, WORLD_NOTES } from "./notebook.js";
 import { newConversationOf } from "./models.js";
@@ -11,9 +10,8 @@ export function coordinatorFolder(home, worldId) {
   return `${home.replace(/\/+$/, "")}/${COORDINATORS_UNDER_HOME}/${worldId}`;
 }
 
-export function coordinatorFiles(worldName, co, starts, permits = null) {
-  return { [ROLE_FILE]: coordinatorRole(worldName, co, starts), "CLAUDE.md": `@AGENTS.md\n@${WORLD_NOTES}\n@${NOTES_INDEX}\n`,
-    ...(permits ? { [PERMITS_FILE]: permits } : {}) };
+export function coordinatorFiles(worldName, co, starts, permits = {}) {
+  return { [ROLE_FILE]: coordinatorRole(worldName, co, starts), "CLAUDE.md": `@AGENTS.md\n@${WORLD_NOTES}\n@${NOTES_INDEX}\n`, ...permits };
 }
 
 export function coordinatedWorld(config, record, cwd) {

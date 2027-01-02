@@ -114,12 +114,13 @@ test("the notebook is never touched: neither a written one nor a missing one", a
   assert.deepEqual(readdirSync(at("notes")), ["archive"]);
 });
 
-test("the person's own .claude/settings.json stays as it is", async () => {
+test("the person's own .claude/settings.json stays as it is, and the person is told that the bans go by it", async () => {
   mkdirSync(at(".claude"));
   writeFileSync(at(PERMITS_FILE), '{"permissions":{}}');
   await slate();
   assert.equal(readFileSync(at(PERMITS_FILE), "utf8"), '{"permissions":{}}');
   assert.notEqual(roleAtClear, OLD_ROLE);
+  assert.deepEqual(titles().filter((title) => title.includes(PERMITS_FILE)), [t("en", "coordinator.settingsKept", { files: PERMITS_FILE })]);
 });
 
 test("with access on ask the permission list is the one a start would write", async () => {
@@ -135,6 +136,17 @@ test("with full access a list written earlier stays: the running agent may still
   view.config = configOf({ access: "full" });
   await slate();
   assert.equal(readFileSync(at(PERMITS_FILE), "utf8"), list);
+});
+
+test("a list written before the ban gets it with a clean slate, though access is full by now", async () => {
+  view.config = configOf({ access: "ask" });
+  await slate();
+  const before = readFileSync(at(PERMITS_FILE), "utf8").replace('"Bash(hc get)"', '"Bash(hc send)",\n      "Bash(hc get)"').replace(/ +"Bash\(hc send \*\)",\n/, "");
+  for (const name of [PERMITS_FILE, `${PERMITS_FILE}.patchbay`]) writeFileSync(at(name), before);
+  view.config = configOf({ access: "full" });
+  await slate();
+  const { allow, ask, deny } = JSON.parse(readFileSync(at(PERMITS_FILE), "utf8")).permissions;
+  assert.ok(deny.includes("Bash(hc send *)") && !allow.includes("Bash(hc send)") && ask.length > 0);
 });
 
 test("a role that cannot be written does not stop the clean slate: the old one stays and the owner is told once", async (run) => {

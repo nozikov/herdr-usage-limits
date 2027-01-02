@@ -217,7 +217,7 @@ test("coordinator: the saved agent launches with its own flags and settings-shap
   assert.deepEqual(H.runs[0][1].argv, ["pi", "--name", "Coordinator"]);
   const role = readFileSync(join(tmp, ".herdr/coordinators/fw/AGENTS.md"), "utf8");
   assert.ok(role.includes("at most 2 of the sessions\n  you started work at once"));
-  assert.ok(role.includes("Never type into another session"));
+  assert.ok(role.includes("Never write to another session"));
   assert.equal(H.shared["patchbay.pending"].at(-1).view, "chat");
 });
 

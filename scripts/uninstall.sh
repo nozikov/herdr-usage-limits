@@ -91,7 +91,7 @@ put_back() {
 }
 
 remove_command_links() {
-  for cmd in patchbay-idea patchbay-beside patchbay-state patchbay-start patchbay-wake patchbay-report patchbay-close patchbay-unblock patchbay-ask; do
+  for cmd in patchbay-idea patchbay-beside patchbay-state patchbay-start patchbay-wake patchbay-tell patchbay-report patchbay-close patchbay-unblock patchbay-ask; do
     link=$HOME/.local/bin/$cmd
     if [[ -n $trial ]]; then
       print "$trial: the ~/.local/bin/$cmd link is not touched"

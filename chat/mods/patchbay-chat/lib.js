@@ -1,4 +1,5 @@
 import { EN_WORDS } from "./en-words.js";
+import { ON_NEED_WORDS } from "./en-words-on-need.js";
 import { channelOf } from "./oklch.js";
 import { DEFAULT_LINK_BROWSERS } from "./browser-list.js";
 
@@ -60,7 +61,9 @@ export function uiOf(published) {
     links: Array.isArray(p.links) ? p.links : DEFAULT_LINK_BROWSERS,
     channel: channelOf(dark),
     worlds: Array.isArray(p.worlds) ? p.worlds : [],
-    text: { ...FALLBACK.text, ...obj(obj(p.text).chat) },
+    text: { ...ON_NEED_WORDS, ...FALLBACK.text, ...obj(obj(p.text).chat) },
     view: { ...FALLBACK.view, ...obj(obj(p.text).view) },
   };
 }
+
+export const worded = (ui, ...parts) => ({ ...ui, text: Object.assign({ ...ui.text }, ...parts.map(obj)) });

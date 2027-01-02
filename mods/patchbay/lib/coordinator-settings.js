@@ -31,7 +31,7 @@ export function parseCoordinator(raw) {
     model: validModel(co.model) ? co.model : OWN,
     effort: matching(co.effort, WORD, OWN),
     view: VIEWS.includes(co.view) ? co.view : d.view,
-    typeInto: boolean(co.typeInto, d.typeInto),
+    typeInto: co.typeInto === undefined ? d.typeInto : co.typeInto === true,
     autoCleanSlate: boolean(co.autoCleanSlate, d.autoCleanSlate),
     autoUpdate: boolean(co.autoUpdate, d.autoUpdate),
   };

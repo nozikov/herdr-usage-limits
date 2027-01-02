@@ -6,13 +6,13 @@ import { parseConfig, DEFAULT_CONFIG } from "../lib/config.js";
 
 const DEFAULTS = { agent: "claude", agentChosen: false, model: "default", effort: "default", view: "chat", typeInto: true, autoCleanSlate: true, autoUpdate: true };
 
-test("coordinator settings: defaults, and every bad value falls back to its default", () => {
+test("coordinator settings: defaults, and every bad value falls back to its default, save that typing into sessions is then off", () => {
   assert.deepEqual(parseCoordinator(undefined), DEFAULTS);
   assert.deepEqual(COORDINATOR_DEFAULTS, DEFAULTS);
   assert.ok(Object.isFrozen(COORDINATOR_DEFAULTS));
   assert.deepEqual([OWN, LIMIT_MIN, LIMIT_MAX], ["default", 1, 20]);
   assert.deepEqual(parseCoordinator({ agent: "Bad Key", limit: "x", view: "split", model: "-rm", effort: "HIGH",
-    start: "yes", sessionAgent: "bad key", sessionPerm: "--full", typeInto: 0 }), DEFAULTS);
+    start: "yes", sessionAgent: "bad key", sessionPerm: "--full", typeInto: 0 }), { ...DEFAULTS, typeInto: false });
   assert.deepEqual(parseCoordinator({ agent: "antigravity", sessionAgent: "omp", limit: 30 }),
     { ...DEFAULTS, agent: "antigravity", agentChosen: true });
   assert.deepEqual(parseCoordinator({ start: false, limit: 0, sessionAgent: "codex", sessionPerm: "ask" }), DEFAULTS);

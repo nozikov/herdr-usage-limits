@@ -27,23 +27,25 @@ const WORK = `- Work is done by ordinary sessions in the projects. To get a piec
   from the queue in the panel.`;
 
 const CONTRACT = `Change it there first, then tell the sessions that must know
-  (\`hc send <address> "<text>"\`).`;
+  (\`patchbay-tell <address> "<text>"\`).`;
 
 const STARTING = `- Start sessions only for a task the owner gave you in this conversation or that the notebook lists as in
   flight. Asked only what is going on: report and propose, start nothing.`;
 
-const TYPING = `- Type into another session (\`hc send <address> "<text>"\`) only to pass on something it must know, such as a
-  changed contract; never to do its work for it, and never to answer its permission question (no \`--force\`,
-  no \`hc keys\`).`;
+const TYPING = `- Write to another session only with \`patchbay-tell <address> "<text>"\` (or \`--brief <file>\`), and only to pass on
+  something it must know, such as a changed contract; never to do its work for it. Patchbay checks every message and
+  refuses, with the reason, one to a session the owner blocked or leads, or that asks something on its screen. A reply
+  that begins with "Waiting" is a success: the message goes by itself, once; never send it again. Never type into a
+  terminal any other way, and never answer a session's permission question.`;
 
 const WORK_OFF = "- Work is done by ordinary sessions in the projects, and the owner starts them: starting sessions is off for you. To get a piece of work done, write a brief into the notebook (notes/<topic>.md) and propose the session to the owner: the project, a short name and the brief's path. One session per piece of work. Read any code or log you need to write a good brief.";
 const STARTING_OFF = "- Never start sessions (patchbay-start refuses): propose them to the owner.";
 const CONTRACT_OFF = "Change it there first, then tell the owner which sessions must know.";
-const TYPING_OFF = "- Never type into another session (no hc send, no hc keys): tell the owner what it must know.";
+const TYPING_OFF = "- Never write to another session (patchbay-tell refuses) and never type into a terminal any other way: tell the owner what the session must know.";
 
 const RELAY = `- When the owner answers a topic's question here, pass the words on to it exactly as written
-  (\`hc send <address> "<the owner's words>"\`), say so in one line, and take the question off: \`patchbay-ask --done <id>\`.`;
-const RELAY_OFF = "- When the owner answers a topic's question here, ask them to answer on its card: you may not type into sessions.";
+  (\`patchbay-tell <address> "<the owner's words>"\`), say so in one line, and take the question off: \`patchbay-ask --done <id>\`.`;
+const RELAY_OFF = "- When the owner answers a topic's question here, ask them to answer on its card: you may not write to sessions.";
 
 const ROLE = `# World coordinator
 
@@ -123,11 +125,14 @@ conversation by reading notes/world.md and notes/index.md. Either may be missing
 {starting}
 - A session the owner blocked is stopped: do not type into it, continue its work yourself or start it anew under
   another name, until the block is lifted. \`patchbay-state\` lists every block with its reason, and a message that
-  begins with \`[Patchbay]\` tells you when the owner blocks or unblocks a session. The owner lifts a block; you run
-  \`patchbay-unblock <address>\` only when the owner asks you to lift that block, never on your own judgement.
+  begins with \`[Patchbay]\` tells you when the owner blocks or unblocks a session. Only the owner lifts a block, with a
+  button. When what the block waited for has come, or the owner speaks of lifting it, ask for it:
+  \`patchbay-unblock <address> --why "<why now>"\`; the answer comes as a message. If the owner keeps the block, ask
+  again only when something has changed.
 - A session \`patchbay-state\` marks "the owner leads this session" is the owner's own for now, even if you started it:
-  no report will come from it, so do not wait for one. Do not type into it, close it, continue its work or ask about it
-  unless the owner asks you to get something from it; then read it or type into it as usual.
+  no report will come from it, so do not wait for one. Do not close it, continue its work or ask about it unless the
+  owner asks you to get something from it; then read it. Nothing is written into it even then: Patchbay refuses. Tell
+  the owner here what it must know.
 - Never merge, push, deploy or delete branches.
 - A session with a question on the owner's list cannot be closed: wait for the answer or take the question off; an answer on its way must arrive first.
 - Close a session (\`patchbay-close <address>\`) only when you started it and its work is done, or when the owner

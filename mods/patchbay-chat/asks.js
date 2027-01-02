@@ -3,6 +3,9 @@ import { say } from "./phrases.js";
 const MIN = 60000, HOUR_MIN = 60, DAY_HOURS = 24;
 export const POSTED_LOST_MS = 8000;
 
+export const isLift = (ask) => Number.isFinite(ask?.lift?.parkedAt);
+const SAID = new Set(["answer", "lift", "keep"]);
+
 export const asksOf = (published, worldId) => (worldId && Array.isArray(published?.worlds?.[worldId]) ? published.worlds[worldId] : []);
 
 export function askAge(T, ms) {
@@ -28,10 +31,14 @@ export function postedNow(ask, posted, now) {
   return now - posted.at < POSTED_LOST_MS ? posted : { ...posted, lost: true };
 }
 
+export function liftUnder(T, { lift, at }, now) {
+  return [lift.project, say(T, "asks.blockedFor", { age: askAge(T, now - lift.parkedAt) }), say(T, "asks.asksFor", { age: askAge(T, now - at) })].filter(Boolean).join(" · ");
+}
+
 const sending = (T, text) => ({ words: `${T.sending} ${text}`, text });
 
 function postedState(T, { action, lost, text }) {
-  if (action !== "answer") return null;
+  if (!SAID.has(action)) return null;
   return lost ? { words: T["side.notSent"], failed: true, text } : sending(T, text);
 }
 
@@ -41,6 +48,7 @@ export function askState(T, ask, posted, { busy, asleep = false, held = false })
   if (!ask.answer) return null;
   const { failed, text } = ask.answer;
   if (failed) return { words: say(T, "asks.failed", { why: failed }), failed: true, text };
+  if (ask.answer.held) return { words: ask.answer.held, held: true, text };
   if (held) return { words: T["talks.held"], held, text };
   if (ask.answer.draft) return { words: `${T.waitsDraft} · ${text}`, text };
   if (ask.answer.noRoom) return { words: say(T, "talks.noRoom", { text }), text };

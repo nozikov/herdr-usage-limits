@@ -1,9 +1,10 @@
+import { passedOn } from "./passed-on.js";
 import { Conversation, inShifts } from "./conversation.js";
 import { readReply } from "./log-reply.js";
 import { onlyReports } from "./letters.js";
 
 export const offOf = (id) => Number(/\d+$/.exec(String(id ?? ""))?.[0] ?? Number.NaN);
-export const ownWords = (x) => x.kind === "user" && !x.from && !onlyReports(x.text);
+export const ownWords = (x) => x.kind === "user" && !x.from && !onlyReports(x.text) && !passedOn(x.text);
 export const isSaid = (x) => ((x.kind === "user" && !x.from) || x.kind === "agent" || x.kind === "sent") && Boolean(x.text);
 
 function saidIn(conv, record) {

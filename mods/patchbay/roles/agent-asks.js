@@ -15,8 +15,8 @@ import { REPORT_RETRY_MS } from "../lib/coordinator-report.js";
 const ASK_POLL_MS = 1000;
 export const ASK_POLL_WATCHED_MS = 3000;
 const ASK_RUN_ABANDONED_MS = 30000;
-const ASK_METHODS = new Map([["state", "stateAnswer"], ["start", "startAnswer"], ["report", "reportAnswer"], ["close", "closeAnswer"], ["unblock", "unblockAnswer"], ["wake", "wakeAnswer"],
-  ["question", "questionAnswer"], ["verdict", "verdictAnswer"], ["idea", "ideaAnswer"]]);
+const ASK_METHODS = new Map([["state", "stateAnswer"], ["start", "startAnswer"], ["report", "reportAnswer"], ["close", "closeAnswer"], ["unblock", "unblockAnswer"], ["wake", "wakeAnswer"], ["tell", "tellAnswer"],
+  ["question", "questionAnswer"], ["idea", "ideaAnswer"]]);
 export const ANSWER_LATER = Symbol("answer-later");
 export const NOT_LISTED = "Patchbay has not listed the sessions yet; try again in a few seconds.";
 
@@ -27,7 +27,7 @@ function taskBoard(view, snap, now) {
   return buildBoard(snap, { config, index: repoIndex(config, snap.remotes.map), sessions, now, world: null, expanded: new Set(COLUMNS) });
 }
 
-const NEEDS_THE_QUEUE = new Set(["start", "wake"]);
+const NEEDS_THE_QUEUE = new Set(["start", "wake", "tell"]);
 const isForOther = (view, ask) => NEEDS_THE_QUEUE.has(ask?.kind) && ask.until >= Date.now() && !mayRun(view);
 
 async function answerFiles(view, cx) {
@@ -65,6 +65,7 @@ export const agentAsksMethods = {
     this.initQueue();
     this.lastStartAt = 0;
     this.initReports();
+    this.initVerdicts();
     cx.timer.every(REPORT_RETRY_MS, (cx) => this.reportsTick(cx));
     cx.spawn(async (cx) => {
       await makeAskFolders();

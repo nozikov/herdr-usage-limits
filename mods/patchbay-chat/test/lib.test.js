@@ -1,11 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { uiOf, hostUi, FALLBACK } from "../lib.js";
+import { uiOf, hostUi, worded, FALLBACK } from "../lib.js";
 import { pickAgent, chatShown, chatSelected } from "../showing.js";
 import { debugOf, subsCount } from "../phrases.js";
 import { dayLabel, dayOf } from "../days.js";
 import { tokens } from "../../patchbay/lib/tokens.js";
 import { tabsUi } from "../../patchbay/lib/tabs.js";
+import { ON_NEED_WORDS } from "../en-words-on-need.js";
+import { wordsOnNeed } from "../../patchbay/lib/words-on-need.js";
 import en from "../../patchbay/lib/locales/en.js";
 import ru from "../../patchbay/lib/locales/ru.js";
 
@@ -59,6 +61,14 @@ test("the fallback words are Patchbay's English chat.* words, and Russian has th
   assert.ok(keys.length > 10);
   assert.deepEqual(FALLBACK.text, Object.fromEntries(keys.map((k) => [k.slice(5), en[k]])));
   for (const k of keys) assert.ok(Object.hasOwn(ru, k), `ru lacks ${k}`);
+});
+
+test("the words of a lift request and of passed messages do not travel with every window; the chat's own stand in for them", () => {
+  const onNeed = Object.keys(en).filter((k) => k.startsWith("onNeed."));
+  assert.deepEqual(ON_NEED_WORDS, Object.fromEntries(onNeed.map((k) => [k.slice("onNeed.".length), en[k]])));
+  for (const k of onNeed) assert.ok(Object.hasOwn(ru, k) && !Object.hasOwn(tabsUi(tokens(true), true, "ru").text.chat, k.slice("onNeed.".length)), k);
+  assert.equal(uiOf(null).text["told.undo"], en["onNeed.told.undo"]);
+  assert.equal(worded(uiOf(null), undefined, wordsOnNeed("ru", "told"), wordsOnNeed("ru", "asks")).text["told.undo"], ru["onNeed.told.undo"]);
 });
 
 test("the sidebar publishes the chat words with the bar's", () => {

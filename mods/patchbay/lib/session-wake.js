@@ -51,7 +51,7 @@ export function wakeTarget(cards, asker, ref) {
 
 export function alreadyAwake(card, hasText) {
   const words = `${named(card.name)} is awake already at ${card.address}`;
-  return hasText ? { ok: false, error: `${words}. The message was not sent: use hc send ${card.address} "<text>".` } : { ok: true, text: `${words}.` };
+  return hasText ? { ok: false, error: `${words}. The message was not sent: use patchbay-tell ${card.address} "<text>".` } : { ok: true, text: `${words}.` };
 }
 
 export const noFolderError = (card) => `${named(card.name)} was not woken: its folder ${card.dir ?? ""} is gone, and it is never opened anywhere else.`;

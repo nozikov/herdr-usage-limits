@@ -55,7 +55,7 @@ export async function sendSurely(target, out, cx, sentBefore) {
   if (!r.late) return { code: r.code };
   const end = await settle(target, out, cx);
   if (end === "sent") return { code: 0 };
-  return { code: 1, unsure: end === "unsure" };
+  return { code: 1, unsure: end === "unsure", absent: end === "absent" };
 }
 
 async function stillInBox(target, out) {

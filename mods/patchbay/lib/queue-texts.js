@@ -30,7 +30,7 @@ export const cancelled = (item) => `${named(item)} is out of the queue and was n
 export const alreadyQueued = (item, place, changed) => `${named(item)} is already ${placeWords(place)}${changed ? `; its importance is now ${item.priority}` : ""}. ${WAIT_FOR_IT}`;
 export const alreadyStarting = (item) => `${named(item)} is being started already; nothing was started twice.`;
 export const taskQueued = (item, task) => `Task ${oneLine(task, 60)} is already asked for as ${named(item)}, which has not begun yet. Nothing was started. Wait for that one, or leave out --task if this is different work.`;
-export const alreadyRuns = (card) => `A session named "${oneLine(card.name, 80)}" is there already at ${card.address}. Nothing was started. To give it more, use hc send ${card.address} "<text>"; for other work choose another name.`;
+export const alreadyRuns = (card) => `A session named "${oneLine(card.name, 80)}" is there already at ${card.address}. Nothing was started. To give it more, use patchbay-tell ${card.address} "<text>"; for other work choose another name.`;
 export const otherWakeQueued = (item, place) => `${named(item)} is already ${placeWords(place)} to be woken, with another message. This message was not taken: send it when it is awake.`;
 
 export const startedNews = (item, address) => `${PATCHBAY_MARK} ${named(item)} left the queue and is ${startWord(item)}${address ? ` at ${address}` : ""}. Nothing to answer.`;
@@ -43,7 +43,7 @@ function returnedTask(item) {
 }
 const openAt = (item, address) => `${named(item)}${address ? ` at ${address}` : ""}`;
 export const heldNews = (item, address) => `${PATCHBAY_MARK} ${named(item)} is open${address ? ` at ${address}` : ""} but has not taken its brief yet: it may be asking for trust or a sign-in, and only the owner answers that. The brief is kept and goes by itself once the agent is ready; if the agent never says its state, it comes back to you. Do not start it again.`;
-export const silentNews = (item, address, minutes) => `${PATCHBAY_MARK} ${openAt(item, address)} is open but in ${minutes} minutes did not say what state it is in, so its brief was not typed and Patchbay no longer tries.${address ? ` Look with hc read ${address}; when its box is ready, give it the brief with hc send ${address} "<text>".` : ""}${returnedTask(item)}`;
+export const silentNews = (item, address, minutes) => `${PATCHBAY_MARK} ${openAt(item, address)} is open but in ${minutes} minutes did not say what state it is in, so its brief was not typed and Patchbay no longer tries.${address ? ` Look with hc read ${address}; when its box is ready, give it the brief with patchbay-tell ${address} "<text>".` : ""}${returnedTask(item)}`;
 export const unsureNews = (item, address) => `${PATCHBAY_MARK} Patchbay could not confirm that ${openAt(item, address)} got its brief, and does not send it twice.${address ? ` See hc read ${address}.` : ""}`;
 export const CLOSED_EARLY = "it was closed before it took its brief.";
 export const returnedNews = (item, by = "The owner") => `${PATCHBAY_MARK} ${by} took ${named(item)} out of the queue, so it was not ${startWord(item)}. Do not start it again unless the owner asks.${returnedTask(item)}`;

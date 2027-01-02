@@ -1,27 +1,19 @@
 import { InputState } from "gpui-base";
-import * as fs from "fs/promises";
-import { appHome, exec, home, shared, setShared } from "herdr";
+import { shared, setShared } from "herdr";
 import { ownerAsks, sessionRows, worldTalks } from "../live.js";
 import { asksOfTalk, goesToSession, talksOf } from "../talks.js";
 import { openSession } from "./talks.js";
-import { asksOf, openedAsk, nextAfter, postedNow, POSTED_LOST_MS } from "../asks.js";
-import { PREFS } from "./shared.js";
+import { asksOf, isLift, openedAsk, nextAfter, postedNow, POSTED_LOST_MS } from "../asks.js";
+import { OWNER_VERDICTS, PREFS } from "./shared.js";
 
-const VERDICT_KEPT_MS = 10000;
-const REDRAW_SLACK_MS = 50;
-const HEX = 16, HEX_CHARS = 8;
+const REDRAW_SLACK_MS = 50, PRESSES_KEPT = 20;
+const RANDOM_BASE = 36;
 let posts = 0;
 
-const verdictName = (at) => `${at}-${++posts}-${Math.floor(Math.random() * HEX ** HEX_CHARS).toString(HEX).padStart(HEX_CHARS, "0")}`;
-
-const asCoordinator = (world) => ({ terminal: null, cwd: `${home().replace(/\/+$/, "")}/.herdr/coordinators/${world}` });
-
-async function postVerdict(from, args) {
-  const at = Date.now(), dir = `${appHome()}/data/patchbay/agent-asks`;
-  const file = `${dir}/${verdictName(at)}.json`;
-  await fs.mkdir(dir, { recursive: true });
-  await fs.writeFile(`${file}.tmp`, JSON.stringify({ kind: "verdict", ...from, args, at, until: at + VERDICT_KEPT_MS }));
-  await exec("mv", [`${file}.tmp`, file]);
+export function postVerdict(world, press) {
+  const pressed = Array.isArray(shared(OWNER_VERDICTS)) ? shared(OWNER_VERDICTS) : [];
+  const key = `${press.at}-${++posts}-${Math.random().toString(RANDOM_BASE).slice(2)}`;
+  setShared(OWNER_VERDICTS, [...pressed.slice(1 - PRESSES_KEPT), { key, world, ...press }]);
 }
 
 const keyOf = (world, id) => `${world}/${id}`;
@@ -79,7 +71,7 @@ export const asksMethods = {
     const folded = shared(PREFS)?.asksFolded === true;
     if (!folded || !this.askSeenAt.has(world)) this.askSeenAt.set(world, newestAt(asks));
     const opened = folded ? null : openedAsk(asks, this.askChosen.get(world));
-    if (opened && !opened.answer) this.askInputSoon({ id: opened.id, placeholder: this.tk.text[ownAnswerKey(opened)] }, keyOf(world, opened.id), cx);
+    if (opened && !opened.answer && !isLift(opened)) this.askInputSoon({ id: opened.id, placeholder: this.tk.text[ownAnswerKey(opened)] }, keyOf(world, opened.id), cx);
     const now = Date.now(), last = asks.at(-1);
     return { asks, folded, now, opened: opened?.id ?? null, input: opened ? this.askInputs.get(keyOf(world, opened.id)) ?? null : null,
       fresh: last.at > this.askSeenAt.get(world) ? last : null, posted: (ask) => postedNow(ask, this.askPosted.get(keyOf(world, ask.id)), now) };
@@ -117,9 +109,8 @@ export const asksMethods = {
     const had = ask && postedNow(ask, this.askPosted.get(key), at);
     if (!ask || (had && !had.lost)) return;
     this.askPosted.set(key, { at, text, action });
-    const from = this.ledWorld() ? { terminal: this.addr } : asCoordinator(world);
+    postVerdict(world, { action, id, text, at });
     cx.spawn(async (cx) => {
-      try { await postVerdict(from, { action, id, text }); } catch (e) { console.log(`patchbay-chat: the owner's word was not written: ${e?.message ?? e}`); }
       await cx.sleep(POSTED_LOST_MS + REDRAW_SLACK_MS);
       cx.notify();
     });
@@ -131,6 +122,13 @@ export const asksMethods = {
     if (!words || !world) return;
     this.tellVerdict("answer", id, words, cx);
     this.askChosen.set(world, nextAfter(this.asksHere(world), id) ?? undefined);
+    this.box.focus();
+  },
+
+  settleLift(action, ask, cx) {
+    const world = this.askWorld();
+    this.tellVerdict(action, ask.id, this.tk.text[`asks.${action}`], cx);
+    this.askChosen.set(world, nextAfter(this.asksHere(world), ask.id) ?? undefined);
     this.box.focus();
   },
 

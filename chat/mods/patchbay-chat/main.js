@@ -1,9 +1,9 @@
 import { View } from "gpui-kit";
 import { exec, settings, shared } from "herdr";
-import { inRender } from "./live.js";
+import { inRender, ownerAsks } from "./live.js";
 import { LOG } from "./log-script.js";
 import { LogTail } from "./tail.js";
-import { hostUi, uiOf } from "./lib.js";
+import { hostUi, uiOf, worded } from "./lib.js";
 import { headerMethods } from "./ui/header.js";
 import { noticeMethods } from "./ui/notices.js";
 import { screenOf, screenEl, frame } from "./ui/frame.js";
@@ -45,6 +45,7 @@ import { farMethods } from "./chat/far.js";
 import { navMethods } from "./chat/nav.js";
 import { findMethods } from "./chat/find.js";
 import { asksMethods } from "./chat/asks.js";
+import { toldMethods } from "./chat/told.js";
 import { talksMethods } from "./chat/talks.js";
 import { earlyEnterMethods } from "./chat/early-enter.js";
 import { silentMethods } from "./chat/silent-agent.js";
@@ -86,8 +87,9 @@ class Chat extends View {
   }
 
   draw(cx) {
-    this.tk = uiOf(shared("patchbay.ui") ?? hostUi(settings()));
+    this.tk = worded(uiOf(shared("patchbay.ui") ?? hostUi(settings())), ownerAsks()?.words);
     this.retarget(cx);
+    this.toldNow(cx);
     const screen = screenOf(this), listed = screen === "list", rows = listed ? this.rows() : [];
     this.picturesSoon(cx, rows);
     return frame(this, this.tk, listed ? listBody(this, rows, this.tk) : screenEl(this, this.tk, screen), cx);
@@ -105,6 +107,6 @@ export function mixIn(Cls, ...parts) {
 
 mixIn(Chat, headerMethods, noticeMethods, overBoxMethods, footerMethods, rowMethods, sizeMethods, pressMethods, sideActMethods, sideListMethods, rowDrawMethods, listMethods, composerMethods, draftMethods,
   sendMethods, unsentMethods, queueKeepMethods, restartMethods, liveSwitchMethods, targetMethods, watchMethods, locateMethods, followMethods, questionFormMethods, infoLineMethods, placeMethods, diagramMethods,
-  answerMethods, stopMethods, queueEditMethods, pictureMethods, fileMethods, linkMethods, daemonMethods, asksMethods, talksMethods, earlyEnterMethods, silentMethods, refusedMethods, letterCardMethods, beatMethods, followWatchMethods, keptMethods, firstPageMethods, wholeMethods, farMethods, navMethods, findMethods);
+  answerMethods, stopMethods, queueEditMethods, pictureMethods, fileMethods, linkMethods, daemonMethods, asksMethods, toldMethods, talksMethods, earlyEnterMethods, silentMethods, refusedMethods, letterCardMethods, beatMethods, followWatchMethods, keptMethods, firstPageMethods, wholeMethods, farMethods, navMethods, findMethods);
 
 export default stillView(Chat);

@@ -46,7 +46,7 @@ const goldenIdeas = [
 const coordinator = { terminal: "t3", cwd: "/h/.herdr/coordinators/fw" };
 
 const GOLDEN = `World "Eastley" (id fw). You are its coordinator.
-Each live session starts with its terminal address; hc read <address> shows its screen, hc send <address> "<text>" tells it something.
+Each live session starts with its terminal address; hc read <address> shows its screen, patchbay-tell <address> "<text>" passes it something it must know.
 
 Coordinator
 - t3 "Координатор" (you): working, 2 min: Читает notes/index.md

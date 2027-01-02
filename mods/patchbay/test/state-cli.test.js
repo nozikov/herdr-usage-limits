@@ -109,6 +109,16 @@ test("without Patchbay the command says so and leaves no ask behind", async () =
   assert.deepEqual(await readdir(asks), []);
 });
 
+test("a request taken but not answered is called unclear, not undone", async () => {
+  const child = run([], { PATCHBAY_ASK_WAIT_MS: "900" });
+  const deadline = Date.now() + 5000;
+  for (let files = []; !files.length && Date.now() < deadline; await sleep(20)) {
+    files = await askFiles();
+    for (const name of files) await unlink(join(asks, name));
+  }
+  assert.match((await child).stderr, /^patchbay-state: Patchbay took the request but did not answer in 0\.9 s: it may have been done or not\. Look first/);
+});
+
 test("an answer that does not parse yet is read again on the next poll", async () => {
   const child = run([], { PATCHBAY_ASK_WAIT_MS: "4000" });
   let name = null;

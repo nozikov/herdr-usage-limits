@@ -35,11 +35,15 @@ async function waitAnswer(file, until) {
   }
 }
 
-const removeQuietly = (file) => fs.unlink(file).catch(() => {});
+const removeQuietly = (file) => fs.unlink(file).then(() => true, () => false);
 
-function printAnswer(prefix, answer, wait) {
+const noAnswerWords = (wait, isTaken) => (isTaken
+  ? `Patchbay took the request but did not answer in ${wait / 1000} s: it may have been done or not. Look first (patchbay-state, hc read <address>), do not just repeat it.`
+  : `Patchbay did not answer in ${wait / 1000} s; is the Herdr app with Patchbay running?`);
+
+function printAnswer(prefix, answer, noAnswer) {
   if (!answer) {
-    process.stderr.write(`${prefix}: Patchbay did not answer in ${wait / 1000} s; is the Herdr app with Patchbay running?\n`);
+    process.stderr.write(`${prefix}: ${noAnswer}\n`);
     process.exitCode = 1;
     return;
   }
@@ -63,8 +67,8 @@ async function askWorld(kind, args, prefix, defaultWait) {
   const name = await writeAsk(asks, kind, args, at, wait);
   const answerFile = path.join(answers, `${name}.json`);
   const answer = await waitAnswer(answerFile, at + wait);
-  await removeQuietly(answer ? answerFile : path.join(asks, `${name}.json`));
-  printAnswer(prefix, answer, wait);
+  const isWithdrawn = await removeQuietly(answer ? answerFile : path.join(asks, `${name}.json`));
+  printAnswer(prefix, answer, noAnswerWords(wait, !isWithdrawn));
 }
 
 async function cliMain(kind, prefix, defaultWait, parseRun) {

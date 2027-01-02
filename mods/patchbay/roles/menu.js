@@ -4,6 +4,7 @@ import { levelMenuView, sessionMenuView, moveMenuView } from "../ui/menu.js";
 import { tok, MENU_ACT } from "./shared.js";
 import { levelOf } from "../lib/priority.js";
 import { knownId } from "../lib/session-id.js";
+import { menuTicket, propsOfOurMenu } from "./menu-ticket.js";
 
 const BEFORE_FIRST_ROW = -1;
 const litIndex = (at) => (at === "back" ? BEFORE_FIRST_ROW : at);
@@ -35,7 +36,7 @@ function moveViewKey(view, e, cx) {
 
 export const menuCopyMethods = {
   initMenu(cx) {
-    const p = props() ?? {};
+    const p = propsOfOurMenu(props());
     const level = levelOf(p.level), given = Array.isArray(p.rows) ? p.rows : [];
     const rows = p.view === "priority" ? levelRows(level) : given;
     const items = Array.isArray(p.items) ? p.items : [];
@@ -77,7 +78,7 @@ export const menuCopyMethods = {
     const row = e?.position ? { x: e.position.x - (e.local_position?.x ?? 0), y: e.position.y - (e.local_position?.y ?? 0) } : null;
     const origin = menuOrigin(row, m.items, name, rowH);
     openOverlay({ mod: "patchbay", kind: "popup", width: MENU.width, height: rowsHeight(rows, rowH), at: origin,
-      props: { role: "menu", view: name, kind: m.kind, id: m.id, level: m.level, ...(m.copyId ? { copyId: m.copyId } : {}), ...(m.update ? { update: m.update } : {}), rows: m.rows, items: m.items, origin, lang: m.lang, dark: m.dark, density: m.density } });
+      props: { ...menuTicket(), role: "menu", view: name, kind: m.kind, id: m.id, level: m.level, ...(m.copyId ? { copyId: m.copyId } : {}), ...(m.update ? { update: m.update } : {}), rows: m.rows, items: m.items, origin, lang: m.lang, dark: m.dark, density: m.density } });
     closeOverlay(own);
   },
 
@@ -85,7 +86,7 @@ export const menuCopyMethods = {
     const m = this.mn;
     const own = props().overlay;
     openOverlay({ mod: "patchbay", kind: "popup", width: MENU.width, height: menuHeight(m.items, tok(false, m.density).size.row), at: m.origin,
-      props: { role: "menu", view: "menu", kind: m.kind, id: m.id, level: m.level, ...(m.copyId ? { copyId: m.copyId } : {}), ...(m.update ? { update: m.update } : {}), rows: m.given, items: m.items, lit: m.view, lang: m.lang, dark: m.dark, density: m.density } });
+      props: { ...menuTicket(), role: "menu", view: "menu", kind: m.kind, id: m.id, level: m.level, ...(m.copyId ? { copyId: m.copyId } : {}), ...(m.update ? { update: m.update } : {}), rows: m.given, items: m.items, lit: m.view, lang: m.lang, dark: m.dark, density: m.density } });
     closeOverlay(own);
   },
 

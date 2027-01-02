@@ -6,6 +6,8 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileS
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { H, resetHost } from "./stubs/ui.mjs";
+import { diskAtRest } from "./disk-at-rest.mjs";
+import { pressVerdict } from "./press-verdict.mjs";
 import { parseConfig } from "../lib/config.js";
 import { boardCards } from "../lib/parked.js";
 const { SESSIONS_BOARD, OWNER_ASKS } = await import("../roles/shared.js");
@@ -28,6 +30,7 @@ async function start() {
 }
 const send = (kind, args, terminal = "t3") => v.agentAnswer({ kind, terminal, cwd: "/x", args }, cx);
 const put = (over, terminal) => send("question", { action: "put", text: "Publish the video?", why: "Ready.", options: ["Yes", "No"], session: "t12", ...over }, terminal);
+const settled = () => diskAtRest(50);
 const listed = (world = "fw") => H.shared[OWNER_ASKS]?.worlds?.[world] ?? [];
 
 beforeEach(async () => {
@@ -100,7 +103,7 @@ test("a question that could not be written is not shown as put", async () => {
 
 test("a dismissed question leaves the list and patchbay-state tells the coordinator, without a turn of its own", async () => {
   await put();
-  await send("verdict", { action: "dismiss", id: "q1" });
+  pressVerdict(v, cx, { action: "dismiss", id: "q1" }); await settled();
   assert.deepEqual(listed(), []);
   assert.deepEqual(H.hcs, []);
   const state = await send("state", {});

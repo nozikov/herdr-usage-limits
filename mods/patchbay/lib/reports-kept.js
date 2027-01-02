@@ -6,10 +6,14 @@ export const KEPT_MAX_MS = 7 * 86400000;
 export const HC_SEND_ENDS_MS = 35000;
 
 const isReport = (entry) => isObj(entry) && typeof entry.text === "string" && typeof entry.worldId === "string" && Number.isFinite(entry.at);
-const outlivesHerdr = (entry) => isReport(entry) && !entry.wake && !entry.queued && !entry.blockOf && (!entry.ask || Boolean(entry.out));
+export const outlivesHerdr = (entry) => isReport(entry) && !entry.wake && !entry.queued && !entry.blockOf && (!entry.ask || Boolean(entry.out ?? entry.marking));
 
 export const withoutRun = ({ sending: _now, draft: _seen, published: _told, ...entry }) => entry;
-export const serializeKept = (entries) => `${JSON.stringify({ version: 1, reports: entries.filter(outlivesHerdr).map(withoutRun) })}\n`;
+function onPaper({ out, marking, diskAt: _since, diskTriedAt: _last, ...entry }) {
+  const mark = out ?? marking;
+  return { ...withoutRun(entry), ...(mark ? { out: { at: mark.at, typed: mark.typed } } : {}) };
+}
+export const serializeKept = (entries) => `${JSON.stringify({ version: 1, reports: entries.filter(outlivesHerdr).map(onPaper) })}\n`;
 
 export function parseKept(text) {
   let raw;
@@ -21,7 +25,12 @@ export const returned = (entry) => ({ ...entry, published: true, ...(outlivesHer
 
 const isSameText = (a, b) => a === b || a === sentAgain(b) || b === sentAgain(a);
 const isSame = (a) => (b) => a.at === b.at && a.cardId === b.cardId && isSameText(a.text, b.text) && a.blockOf === b.blockOf && a.ask?.id === b.ask?.id;
-const isNews = (entry, known) => !known || Boolean(entry.out && !known.out);
+export function keptAs(text, entry) {
+  const own = parseKept(text ?? "").find(isSame(entry));
+  if (!own) return "absent";
+  return own.out?.at === (entry.out ?? entry.marking)?.at ? "marked" : "unmarked";
+}
+const isNews = (entry, known) => !known || Boolean(entry.out && !known.out && known.marking?.at !== entry.out.at);
 
 export const unknownTo = (waiting, entries) => entries.filter((entry) => !waiting.some(isSame(entry)));
 

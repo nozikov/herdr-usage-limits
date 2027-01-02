@@ -264,6 +264,7 @@
     "opened",
     "openingAt",
     "pids",
+    "pressedBefore",
     "published",
     "queue",
     "queueActsAt",

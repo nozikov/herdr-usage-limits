@@ -5,6 +5,7 @@ import { cardOf, recordIn, worldOf, foldedLine } from "../report-card.js";
 import { letterKey } from "../letter-key.js";
 import { reportText } from "../../patchbay/lib/coordinator-report.js";
 import { blockedText, unblockedText } from "../../patchbay/lib/block-news.js";
+import { keptText, liftedAloneText, liftedAskedText } from "../../patchbay/lib/block-asks.js";
 import { sentAgain } from "../../patchbay/lib/coordinator-texts.js";
 import { cardRecord, letterKey as sentKey } from "../../patchbay/lib/report-card.js";
 import { parseConfig } from "../../patchbay/lib/config.js";
@@ -17,6 +18,14 @@ const WORLDS = worldsShare(CFG);
 const API = { id: "s1", name: "756 API", worldId: "fw", projectId: "backend", address: "t12", dir: "/wt/backend/756-api", branch: "bugfix/756", task: "756" };
 const only = (text) => { const [letter] = lettersIn(text); return letter; };
 const saved = (kind, more) => recordIn(JSON.stringify(cardRecord(CFG, API, kind, more)));
+
+test("a kept or lifted block brings its words with the card, in the owner's language", () => {
+  const ru = (kind, more) => recordIn(JSON.stringify(cardRecord({ ...CFG, language: "ru" }, API, kind, more)));
+  const kept = cardOf(only(keptText(API)), ru("kept"));
+  assert.deepEqual([kept.word, kept.says.slice(0, 15)], ["Блок остаётся", "Ты оставил блок"]);
+  assert.match(cardOf(only(liftedAskedText(API)), ru("unblocked", { asked: "lifted" })).says, /^Ты разрешил/);
+  assert.equal("says" in saved("blocked", { reason: "Wait" }), false);
+});
 
 test("the chat finds a card by the same key Patchbay kept it under, a repeat too", () => {
   const text = reportText(API, "It works\nPR open", "Backend", "done");
@@ -57,6 +66,12 @@ test("a block in an old conversation is read from its own words", () => {
   const card = cardOf(only('[Patchbay] The owner blocked the session "749 Reading room rules" (t1s3, project Backend, task 749): Wait: a file (v2). Later. Leave it alone: do not type into it, continue its work or start it anew until the owner lifts the block. Only when the owner asks you to lift it: patchbay-unblock t1s3. Nothing to answer.'), null);
   assert.deepEqual([card.name, card.state, card.line, card.project, card.task, card.more], ["749 Reading room rules", "blocked", "Wait: a file (v2). Later", "Backend", "749", []]);
   assert.equal(cardOf(only(blockedText({ ...API, address: null, task: null }, "", null)), null).line, null);
+  const asked = (text, record = null) => { const { state, asked: by, name } = cardOf(only(text), record); return [state, by, name]; };
+  assert.deepEqual(asked(liftedAskedText(API)), ["unblocked", "lifted", API.name]);
+  assert.deepEqual(asked(liftedAloneText(API)), ["unblocked", "alone", API.name]);
+  assert.deepEqual(asked(keptText(API)), ["kept", undefined, API.name]);
+  assert.deepEqual(asked(keptText(API), saved("kept")), ["kept", undefined, API.name]);
+  assert.deepEqual(asked(liftedAskedText(API), saved("unblocked", { asked: "lifted" })), ["unblocked", "lifted", API.name]);
   const lifted = cardOf(only(unblockedText(API, "Backend", true)), null);
   assert.deepEqual([lifted.name, lifted.state, lifted.gone], ["756 API", "unblocked", true]);
 });

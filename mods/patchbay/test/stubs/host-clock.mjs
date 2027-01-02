@@ -1,17 +1,10 @@
 import { mock } from "node:test";
+import { diskAtRest } from "../disk-at-rest.mjs";
 
 export const HOST_TASK_LIMIT = 1024;
 const STEP_MS = 100;
 const TURNS = 6;
-const turn = () => new Promise((r) => setImmediate(r));
-const isDiskBusy = () => process.getActiveResourcesInfo().some((name) => name.startsWith("FSReq"));
-
-async function settle() {
-  for (let quiet = 0; quiet < TURNS;) {
-    await turn();
-    quiet = isDiskBusy() ? 0 : quiet + 1;
-  }
-}
+const settle = () => diskAtRest(TURNS);
 
 export function hostClock() {
   const timers = [], sleeps = new Set(), failures = [];

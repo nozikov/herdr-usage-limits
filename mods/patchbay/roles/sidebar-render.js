@@ -132,6 +132,7 @@ export const sidebarRenderMethods = {
   },
 
   renderKeys() {
+    this.isRedrawn = true;
     this.viewOnRedraw();
     ringMail(this);
     return div().id("pb-keys").size_full();

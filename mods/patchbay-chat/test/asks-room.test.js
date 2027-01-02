@@ -3,7 +3,7 @@ import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { state } from "./stubs/ui.mjs";
 import { chat } from "./rows-snapshot.mjs";
-import { cardRoom, stripRoom } from "../asks-room.js";
+import { BOTH_REASONS, cardRoom, stripRoom } from "../asks-room.js";
 
 const { asksStrip } = await import("../ui/asks.js");
 const { OWNER_ASKS, PREFS, SESSIONS } = await import("../chat/shared.js");
@@ -37,6 +37,11 @@ const scrolling = (seen) => seen.flatMap(([name, , ], i) => (name === "overflow_
 test("only the explanation of the opened question and the closed questions scroll: the answers have no scroll of their own or around them", () => {
   assert.deepEqual(scrolling(calls([ask("q1")])), ["pb-ask-text-q1"]);
   assert.deepEqual(new Set(scrolling(calls([ask("q1"), ask("q2"), ask("q3")], "q2"))), new Set(["pb-asks-before", "pb-ask-text-q2", "pb-asks-after"]));
+});
+
+test("a request to lift a block shows the owner's reason and the coordinator's together even in a low chat", () => {
+  for (const height of [560, 700, 900]) assert.ok(room({ height, text: 400, least: BOTH_REASONS, after: 1 }).text >= BOTH_REASONS, String(height));
+  assert.ok(room({ height: 560, text: 90, least: BOTH_REASONS, after: 1 }).text >= 90);
 });
 
 test("an answer that did not go: what the owner wrote scrolls with the explanation, Send now and Take back stay", () => {

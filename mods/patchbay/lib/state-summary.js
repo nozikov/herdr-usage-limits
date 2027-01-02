@@ -54,7 +54,7 @@ function youClause(asker) {
 
 function headerBlock(world, asker, tasksNull) {
   const first = `World "${nameOf(world)}" (id ${world.id}).${youClause(asker)}`;
-  const lines = [first, 'Each live session starts with its terminal address; hc read <address> shows its screen, hc send <address> "<text>" tells it something.'];
+  const lines = [first, 'Each live session starts with its terminal address; hc read <address> shows its screen, patchbay-tell <address> "<text>" passes it something it must know.'];
   if (tasksNull) lines.push("Tasks are not shown: Patchbay has no tracker data yet.");
   return lines;
 }

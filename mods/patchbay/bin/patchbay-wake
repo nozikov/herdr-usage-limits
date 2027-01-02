@@ -9,7 +9,7 @@ const USAGE = `usage: patchbay-wake <name or id> ["<message>" | --brief <file>]
        patchbay-wake <name or id> --cancel   (take your own waiting wake out of the queue)
   Wake a sleeping session of your world with its conversation, mode and model, wait until it is ready and give it the message once.
   Without a message it is only woken. A coordinator wakes any session of its world, another session only those it started.
-  A session that is awake already gets nothing: the reply names its address for hc send. The focus stays where it is.
+  A session that is awake already gets nothing: the reply names its address for patchbay-tell. The focus stays where it is.
 `;
 const DEFAULT_WAIT_MS = 115000;
 const MESSAGE_MAX = 20000;
@@ -39,11 +39,15 @@ async function waitAnswer(file, until) {
   }
 }
 
-const removeQuietly = (file) => fs.unlink(file).catch(() => {});
+const removeQuietly = (file) => fs.unlink(file).then(() => true, () => false);
 
-function printAnswer(prefix, answer, wait) {
+const noAnswerWords = (wait, isTaken) => (isTaken
+  ? `Patchbay took the request but did not answer in ${wait / 1000} s: it may have been done or not. Look first (patchbay-state, hc read <address>), do not just repeat it.`
+  : `Patchbay did not answer in ${wait / 1000} s; is the Herdr app with Patchbay running?`);
+
+function printAnswer(prefix, answer, noAnswer) {
   if (!answer) {
-    process.stderr.write(`${prefix}: Patchbay did not answer in ${wait / 1000} s; is the Herdr app with Patchbay running?\n`);
+    process.stderr.write(`${prefix}: ${noAnswer}\n`);
     process.exitCode = 1;
     return;
   }
@@ -67,8 +71,8 @@ async function askWorld(kind, args, prefix, defaultWait) {
   const name = await writeAsk(asks, kind, args, at, wait);
   const answerFile = path.join(answers, `${name}.json`);
   const answer = await waitAnswer(answerFile, at + wait);
-  await removeQuietly(answer ? answerFile : path.join(asks, `${name}.json`));
-  printAnswer(prefix, answer, wait);
+  const isWithdrawn = await removeQuietly(answer ? answerFile : path.join(asks, `${name}.json`));
+  printAnswer(prefix, answer, noAnswerWords(wait, !isWithdrawn));
 }
 
 async function cliMain(kind, prefix, defaultWait, parseRun) {
@@ -103,10 +107,10 @@ async function messageOf(text, brief) {
   try { return { text: await fs.readFile(brief, "utf8") }; } catch { return { error: `cannot read the brief file ${brief}` }; }
 }
 
-async function wakeRun(argv) {
+async function messageRun(argv) {
   if (argv.length === 2 && argv[1] === "--cancel" && !argv[0].startsWith("-")) return { session: argv[0].trim(), cancel: true };
   const { words: [session, text, ...more], brief } = parseArgs(argv);
-  if (!session?.trim() || session.startsWith("-") || more.length) return { error: "give the name or id of one session, then the message as one quoted argument" };
+  if (!session?.trim() || session.startsWith("-") || more.length) return { error: "name one session, then the message as one quoted argument" };
   if (brief !== null && text !== undefined) return { error: "give the message or --brief, not both" };
   const message = await messageOf(text, brief);
   if (message.error) return message;
@@ -117,7 +121,7 @@ async function wakeRun(argv) {
 }
 
 async function main() {
-  await cliMain("wake", "patchbay-wake", DEFAULT_WAIT_MS, wakeRun);
+  await cliMain("wake", "patchbay-wake", DEFAULT_WAIT_MS, messageRun);
 }
 
 main().catch((e) => {

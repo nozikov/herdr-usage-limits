@@ -78,7 +78,7 @@ Other marks: a moon (asleep: the program was closed to free memory; a click cont
 
 6. The agent commands and the skill, needed by coordinators and by any agent that starts, reports to or closes sessions. The simplest way is to run `scripts/install.sh` from a clone of the repository: it does steps 1 to 6, backs up what it replaces, and needs Node.js 22.15 or newer and git. By hand, do exactly this:
    - `chmod +x ~/.config/herdr-app/mods/patchbay/bin/*`;
-   - link `patchbay-idea`, `patchbay-beside`, `patchbay-state`, `patchbay-start`, `patchbay-wake`, `patchbay-report`, `patchbay-close`, `patchbay-unblock` and `patchbay-ask` from that folder into `~/.local/bin/`, which must be on the `PATH` of the agents' terminals;
+   - link `patchbay-idea`, `patchbay-beside`, `patchbay-state`, `patchbay-start`, `patchbay-wake`, `patchbay-tell`, `patchbay-report`, `patchbay-close`, `patchbay-unblock` and `patchbay-ask` from that folder into `~/.local/bin/`, which must be on the `PATH` of the agents' terminals;
    - link `mods/patchbay/skills/patchbay-sessions` into `~/.claude/skills/` and `~/.agents/skills/`;
    - never replace a file or link that is already there without asking.
 
@@ -98,7 +98,7 @@ Then `herdr-app check` each mod and `layout.switch {"name": "patchbay"}`.
 - Mod names are written into the code (icon paths, overlay names, shared keys). Do not rename a mod. If a name is taken by another mod, stop and ask.
 - The block named `patchbay-keys` is 0px wide and must stay: without it no Patchbay key works.
 - Take a mod out of the layout and its buttons do nothing.
-- New agents ask before running commands or changing files where the agent can: Claude Code and Codex get the flag, Antigravity asks by its own rules, OpenCode and Pi do not ask (OpenCode only by its own config, which is the person's: do not write it for them). Full access is turned on under Advanced in New session, or for all of them in Settings → General → New agents. With Ask, a Claude Code coordinator gets `.claude/settings.json` in its folder: without asking, Patchbay's commands, `hc read/get/send`, reading its world's projects and git history, writing in its folder; always asking, secrets, unblock, `hc keys`, `--force`, push, delete.
+- New agents ask before running commands or changing files where the agent can: Claude Code and Codex get the flag, Antigravity asks by its own rules, OpenCode and Pi do not ask (OpenCode only by its own config, which is the person's: do not write it for them; only a coordinator's own folder gets one, which forbids typing into terminals). Full access is turned on under Advanced in New session, or for all of them in Settings → General → New agents. With Ask, a Claude Code coordinator gets `.claude/settings.json` in its folder: without asking, Patchbay's commands, `hc read/get`, reading its world's projects and git history, writing in its folder; always asking, secrets, push, delete. With any access, files in that folder forbid `hc send` and `hc keys` (Claude Code, OpenCode, and Codex when it trusts the folder).
 - History search and code search need ripgrep (`brew install ripgrep`). GitHub tasks need `gh`, signed in. Codex, OpenCode and picture handling need `python3`.
 - A world appears in the sidebar only once a project in it has a session. Create the first one with ⌘N (see [docs/first-steps.md](docs/first-steps.md)).
 - The secrets program is separate and optional; neither the layout nor the steps above install it.

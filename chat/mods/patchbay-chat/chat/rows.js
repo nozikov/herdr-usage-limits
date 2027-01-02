@@ -13,6 +13,8 @@ import { foldMethods } from "./folds.js";
 import { FileRows } from "./file-rows.js";
 import { PictureRows, withoutPaths } from "./picture-rows.js";
 import { sentRows } from "./sent-rows.js";
+import { ToldRows, gotFrom } from "./told.js";
+import { passedOn } from "../passed-on.js";
 import { quietPictures } from "../pictures.js";
 
 const LIVE_STEPS = 4;
@@ -51,6 +53,7 @@ class RowList {
     this.newestDay = -1;
     this.now = new Date();
     this.pictures = new PictureRows(chat);
+    this.told = new ToldRows(chat);
     this.files = new FileRows(chat, this.pictures);
     this.quoted = chat.side ? quotePrefix(this.T, chat.branch?.quote) : "";
   }
@@ -92,6 +95,10 @@ class RowList {
     this.out.push({ kind: "brief", id: x.id, label: say(this.T, "from", { name: this.chat.sender(x.from) }), text: x.text });
   }
 
+  passed(x, { by, text }) {
+    this.out.push({ kind: "brief", id: x.id, label: gotFrom(this.chat.tk, by), text });
+  }
+
   letters(x, letters) {
     this.block(x.id, letterGroups(letters).flatMap((group, i) => {
       const id = i ? `${x.id}:l${i}` : x.id;
@@ -101,6 +108,8 @@ class RowList {
   }
 
   own(x) {
+    const passed = passedOn(x.text);
+    if (passed) { this.passed(x, passed); return; }
     const letters = lettersOf(x);
     if (letters) this.letters(x, letters);
     else this.user(this.ownWords(x));
@@ -189,7 +198,9 @@ class RowList {
   list() {
     const { out } = this;
     this.head();
+    if (this.start) this.told.skipBefore(this.items[0]?.at ?? 0);
     this.items.forEach((x, i) => {
+      if (x.at) out.push(...this.told.until(x.at));
       this.dated(x.at);
       if (x.kind === "user") this.pictures.made = [];
       if (x.kind === "tools") this.pictures.collect(x.steps);
@@ -203,6 +214,7 @@ class RowList {
       else out.push(x);
       this.foot(x);
     });
+    out.push(...this.told.until(Infinity));
     if (this.chat.far) out.push({ kind: "loading", id: "loading:later", later: true });
     if (out.length) out.push({ kind: "end", id: "end" });
     return spaced(out);

@@ -30,6 +30,7 @@ import { sessionIdLookup } from "../io.js";
 import { updateOf } from "../lib/cli-version.js";
 import { updateFailed, updateLeftOf } from "../lib/update-left.js";
 import { lookBeforeMenu, versionsOf } from "./update-versions.js";
+import { menuTicket } from "./menu-ticket.js";
 import { PARK_RESUME } from "./parked-resume.js";
 
 const WORKTREE_LIST_WIDTH = 640;
@@ -175,7 +176,7 @@ export const sessionMenuMethods = {
     const items = menuItems(menuGroups(this, s, kind, rows, copyId));
     if (!items.length) return null;
     openOverlay({ mod: "patchbay", kind: "popup", width: MENU.width, height: menuHeight(items, tok(false, this.config.density).size.row), at: "pointer",
-      props: { role: "menu", view: "menu", kind, id: s.id, ...(kind === "child" ? { sessionId: s.sessionId } : {}), ...(copyId ? { copyId } : {}), ...(items.includes("updateNow") ? { update: updateOf(versionsOf(this, s.id)) } : {}), rows, items, ...(items.includes("priority") ? { level: levelOf(kind === "queued" ? queuedNow(s.id)?.priority : this.store?.records?.[s.id]?.priority) } : {}),
+      props: { ...menuTicket(), role: "menu", view: "menu", kind, id: s.id, ...(kind === "child" ? { sessionId: s.sessionId } : {}), ...(copyId ? { copyId } : {}), ...(items.includes("updateNow") ? { update: updateOf(versionsOf(this, s.id)) } : {}), rows, items, ...(items.includes("priority") ? { level: levelOf(kind === "queued" ? queuedNow(s.id)?.priority : this.store?.records?.[s.id]?.priority) } : {}),
         lang: this.config.language, dark: isDark(this.config.theme, settings()?.dark), density: this.config.density } });
     return null;
   },

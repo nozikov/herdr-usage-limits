@@ -10,6 +10,7 @@ import { quietPictures } from "../pictures.js";
 import { matchesIn } from "../find.js";
 import { briefRow, toolsRow, workedRow } from "./quiet-rows.js";
 import { reportRow, reportOpenRow } from "./letters.js";
+import { toldManyRow, toldOneRow, toldOpenRow, toldTextRow } from "./told.js";
 import { newRow } from "./place.js";
 import { picturesRow, pictureNoteRow, pageRow, stepPicturesRow } from "./pictures.js";
 import { quoteRow } from "./said-card.js";
@@ -131,6 +132,10 @@ const DRAW = {
   error: ({ x, tk, pad }) => pad(div().w_full().text_size(12.5).text_color(tk.color.wait).child(x.text)),
   tools: toolsRow,
   worked: workedRow,
+  toldmany: toldManyRow,
+  toldone: toldOneRow,
+  toldtext: toldTextRow,
+  toldopen: toldOpenRow,
 };
 
 export function rowBare(chat, x, tk, pre = "", measuring = false) {

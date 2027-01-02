@@ -2,6 +2,7 @@ import { PATCHBAY_MARK } from "./coordinator-texts.js";
 import { REPORT_KEEP_MS } from "./coordinator-report.js";
 import { isCoordinator, reasonWords, refOf } from "./session-blocks.js";
 import { oneLine } from "./state-lines.js";
+import { liftedAloneText, liftedAskedText } from "./block-asks.js";
 
 export const BLOCK_SETTLE_MS = 5000;
 
@@ -10,9 +11,17 @@ function sessionWords(card, projectName) {
   return `"${oneLine(card.name, 80) ?? ""}"${place ? ` (${place})` : ""}`;
 }
 
-export const blockedText = (card, reason, projectName) => `${PATCHBAY_MARK} The owner blocked the session ${sessionWords(card, projectName)}: ${reasonWords(reason)}. Leave it alone: do not type into it, continue its work or start it anew until the owner lifts the block. Only when the owner asks you to lift it: patchbay-unblock ${refOf(card)}. Nothing to answer.`;
+export const blockedText = (card, reason, projectName) => `${PATCHBAY_MARK} The owner blocked the session ${sessionWords(card, projectName)}: ${reasonWords(reason)}. Leave it alone: do not type into it, continue its work or start it anew until the owner lifts the block. To ask the owner to lift it: patchbay-unblock ${refOf(card)} --why "<why now>". Nothing to answer.`;
 
 export const unblockedText = (card, projectName, gone = false) => `${PATCHBAY_MARK} The session ${sessionWords(card, projectName)} is no longer blocked${gone ? ": it was unblocked or removed" : ""}.`;
+
+export const ASKED = Object.freeze({ lifted: "lifted", alone: "alone" });
+export const withAsked = (known, card, asked) => ({ ...known, [card.id]: { ...(known[card.id] ?? { at: card.parked?.at, reason: card.parked?.reason, card: cardOf(card) }), asked } });
+
+export const liftedText = ({ card, gone, asked }, projectName) => {
+  if (gone || !asked) return unblockedText(card, projectName, gone);
+  return asked === ASKED.lifted ? liftedAskedText(card) : liftedAloneText(card);
+};
 
 const cardOf = ({ id, name, worldId, projectId, task, address, star }) => ({ id, name, worldId, projectId, task, address, ...(star ? { star } : {}) });
 
@@ -46,7 +55,7 @@ function noteLifted(next, id, card, now) {
   }
   if (now - was.offAt < BLOCK_SETTLE_MS) return null;
   delete next[id];
-  return { card: card ?? { ...was.card, address: null }, reason: was.reason, lifted: true, gone: !card };
+  return { card: card ?? { ...was.card, address: null }, reason: was.reason, lifted: true, gone: !card, ...(was.asked ? { asked: was.asked } : {}) };
 }
 
 const sameKnown = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.keys(b).every((id) => a[id] === b[id]);
@@ -60,5 +69,5 @@ export function blockNews(known, cards, now) {
   const blocked = parked.map((card) => noteBlocked(next, card, now));
   const lifted = Object.keys(next).filter((id) => !parkedIds.has(id))
     .map((id) => noteLifted(next, id, watched.find((card) => card.id === id), now));
-  return { known: sameKnown(known, next) ? known : next, news: [...blocked, ...lifted].filter((item) => item && !item.card.star) };
+  return { known: sameKnown(known, next) ? known : next, news: [...blocked, ...lifted].filter((item) => item && (item.asked || !item.card.star)) };
 }

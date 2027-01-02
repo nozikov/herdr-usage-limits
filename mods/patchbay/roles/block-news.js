@@ -1,5 +1,5 @@
 import { shared, setShared } from "herdr";
-import { blockNews, blockedText, unblockedText } from "../lib/block-news.js";
+import { blockNews, blockedText, liftedText, withAsked } from "../lib/block-news.js";
 import { REPORT_KEEP_MS } from "../lib/coordinator-report.js";
 import { BLOCKS_KNOWN } from "./shared.js";
 import { mayRun } from "./queue-lease.js";
@@ -11,6 +11,12 @@ export function forgetBlock(id) {
   const { [id]: gone, ...rest } = knownBlocks();
   if (gone) setShared(BLOCKS_KNOWN, rest);
 }
+
+export function noteAsked(view, card, asked) {
+  view.blocksKnown = withAsked(knownBlocks(), card, asked);
+  setShared(BLOCKS_KNOWN, view.blocksKnown);
+}
+export const askedAbout = (id) => knownBlocks()[id]?.asked ?? null;
 
 const projectNameOf = (config, card) => {
   const project = (config.worlds ?? []).flatMap((world) => world.projects).find((item) => item.id === card.projectId);
@@ -25,10 +31,10 @@ function queueNews(view, news, cx) {
   const { card, reason, lifted, gone } = news, projectName = projectNameOf(view.config, card);
   const untold = view.reportsWaiting.find((entry) => entry.blockOf === card.id && !entry.sending);
   view.reportsWaiting = view.reportsWaiting.filter((entry) => entry !== untold);
-  if (untold && !untold.doubt && undoes(untold, news)) return;
-  const text = lifted ? unblockedText(card, projectName, gone) : blockedText(card, reason, projectName);
-  keepCard(cx, { config: view.config, text, card, kind: lifted ? "unblocked" : "blocked", more: { reason, gone: gone || null } });
-  view.reportsWaiting.push({ worldId: card.worldId, cardId: card.id, blockOf: card.id, lifted, reason, text, at: Date.now(), until: Date.now() + REPORT_KEEP_MS });
+  if (untold && !untold.doubt && !news.asked && undoes(untold, news)) return;
+  const text = lifted ? liftedText(news, projectName) : blockedText(card, reason, projectName);
+  keepCard(cx, { config: view.config, text, card, kind: lifted ? "unblocked" : "blocked", more: { reason, gone: gone || null, asked: news.asked } });
+  view.reportsWaiting.push({ worldId: card.worldId, cardId: card.id, blockOf: card.id, ...(news.asked ? { asked: news.asked } : {}), lifted, reason, text, at: Date.now(), until: Date.now() + REPORT_KEEP_MS });
 }
 
 export function noteBlockNews(view, cards, cx) {

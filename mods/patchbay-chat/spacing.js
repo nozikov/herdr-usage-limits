@@ -1,6 +1,6 @@
 import { BAND_IN, ACT, ACT_ROW, GAP, QUIET_INK_INSET } from "./ui/look.js";
 
-const QUIET_KINDS = new Set(["tools", "steppics", "brief", "worked"]);
+const QUIET_KINDS = new Set(["tools", "steppics", "brief", "worked", "toldmany", "toldone", "toldtext", "toldopen"]);
 const NO_INSET = { top: 0, bottom: 0 };
 
 const isBand = (row) => row?.kind === "band";

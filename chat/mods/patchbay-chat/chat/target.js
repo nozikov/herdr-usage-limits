@@ -50,6 +50,7 @@ export const nothingKnownOf = (addr) => ({
   addr, machine: machineOf(addr), phase: "finding",
   kind: null, conv: null, t: null, fgPid: null, fgSince: 0, picking: null, freshSent: 0,
   cmds: [], slashOff: null, sideCut: null, sideFirst: null,
+  toldNotes: [], toldStamp: null, toldWaiting: [], toldSeen: "[]",
   pinned: true, stick: true, anchor: null, autoSpent: false,
 });
 

@@ -40,15 +40,23 @@ async function respond(answer) {
 }
 
 test("unblock sends the quoted reference as an unblock ask", async () => {
-  const child = run(["Child session"]);
-  const ask = await respond({ ok: true, text: 'The block on "Child session" is lifted.' });
+  const child = run(["Child session", "--why", "The poster came"]);
+  const ask = await respond({ ok: true, text: 'The owner is asked.' });
   const result = await child;
-  assert.deepEqual(result, { code: 0, stdout: 'The block on "Child session" is lifted.\n', stderr: "" });
+  assert.deepEqual(result, { code: 0, stdout: "The owner is asked.\n", stderr: "" });
   assert.equal(ask.kind, "unblock");
   assert.equal(ask.terminal, "t1");
-  assert.deepEqual(ask.args, { session: "Child session" });
+  assert.deepEqual(ask.args, { session: "Child session", why: "The poster came" });
   assert.equal(ask.until - ask.at, 15000);
   assert.deepEqual(await readdir(join(home, "data", "patchbay", "agent-answers")), []);
+});
+
+test("without a reason or with --cancel the ask says so, and Patchbay answers what to do", async () => {
+  for (const [args, sent] of [[["t2"], { session: "t2", why: null }], [["t2", "--cancel"], { session: "t2", why: null, cancel: true }]]) {
+    const child = run(args);
+    assert.deepEqual((await respond({ ok: true, text: "ok" })).args, sent);
+    await child;
+  }
 });
 
 test("a refusal prints the reason and exits with one", async () => {
@@ -58,10 +66,10 @@ test("a refusal prints the reason and exits with one", async () => {
 });
 
 test("missing, empty or multiple references ask nothing", async () => {
-  for (const args of [[], ["  "], ["one", "two"]]) {
+  for (const args of [[], ["  "], ["one", "two"], ["one", "--cancel", "--why", "x"], ["--nope"]]) {
     const result = await run(args);
     assert.equal(result.code, 2);
-    assert.match(result.stderr, /usage: patchbay-unblock <session>/);
+    assert.match(result.stderr, /usage: patchbay-unblock <address, name or id>/);
     assert.deepEqual(await readdir(join(home, "data")).catch(() => []), []);
   }
 });

@@ -10,7 +10,7 @@ const { default: Patchbay } = await import("../main.js");
 const NOW = Date.UTC(2026, 10, 15, 12);
 mock.timers.enable({ apis: ["Date"], now: NOW });
 after(() => mock.timers.reset());
-const ACT = "patchbay.menu.act";
+const ACT = "patchbay.menu.act", MENU_TICKET = "patchbay.menu.ticket";
 const ROWS = [{ kind: "world", key: "w", name: "W" }, { kind: "project", id: "a", name: "A", checked: true },
   { kind: "project", id: "b", name: "B", checked: false }];
 const ITEMS = menuItems([["rename"], ["move"]]);
@@ -18,7 +18,8 @@ const ITEMS = menuItems([["rename"], ["move"]]);
 beforeEach(() => resetHost());
 
 function menuCopyAsHerdrStartsIt(view, extra = {}) {
-  H.props = { role: "menu", view, kind: "session", id: "s1", rows: ROWS, items: ITEMS, lang: "en", dark: true, overlay: "ovM", ...extra };
+  H.shared[MENU_TICKET] = "t1";
+  H.props = { ticket: "t1", role: "menu", view, kind: "session", id: "s1", rows: ROWS, items: ITEMS, lang: "en", dark: true, overlay: "ovM", ...extra };
   const cx = { stopped: 0, notified: 0, stop_propagation() { this.stopped++; }, notify() { this.notified++; },
     focus_handle: () => ({ focus() {} }), timer: { after() {} } };
   const v = new Patchbay();
@@ -67,7 +68,7 @@ test("menu view: Enter or Right on move opens the list in the menu's place first
     assert.equal(H.opened[0].props.id, "s1");
     assert.deepEqual(H.opened[0].props.rows, ROWS);
     assert.deepEqual(H.closed, ["ovM"]);
-    assert.deepEqual(H.events, [["open", "menu"], ["close", "ovM"]]);
+    assert.deepEqual(H.events.filter(([, name]) => name !== MENU_TICKET), [["open", "menu"], ["close", "ovM"]]);
     assert.equal(H.shared[ACT], undefined);
   }
 });
@@ -110,7 +111,7 @@ test("move view: Left or Enter on back opens the menu again with move lit, then 
     assert.equal(H.opened[0].props.lit, "move");
     assert.deepEqual(H.opened[0].at, { x: 5, y: 6 });
     assert.deepEqual(H.closed, ["ovM"]);
-    assert.deepEqual(H.events, [["open", "menu"], ["close", "ovM"]]);
+    assert.deepEqual(H.events.filter(([, name]) => name !== MENU_TICKET), [["open", "menu"], ["close", "ovM"]]);
     assert.equal(cx.stopped, 1);
     assert.equal(cx.notified, 0);
   }

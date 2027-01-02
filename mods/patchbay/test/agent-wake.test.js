@@ -6,6 +6,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { H, resetHost } from "./stubs/ui.mjs";
+import { isDiskBusy } from "./disk-at-rest.mjs";
 import { parseConfig } from "../lib/config.js";
 import { boardCards } from "../lib/parked.js";
 import { ownerWrote } from "../lib/owner-words.js";
@@ -30,7 +31,7 @@ async function settled() {
   for (let i = 0; i < TURNS_MAX && quiet < QUIET_TURNS; i += 1) {
     await new Promise((resolve) => setTimeout(resolve, 1));
     const now = `${running.size} ${H.execs.length} ${H.hcs.length} ${said.length}`;
-    quiet = now === seen ? quiet + 1 : 0;
+    quiet = now === seen && !isDiskBusy() ? quiet + 1 : 0;
     seen = now;
   }
 }
@@ -98,7 +99,7 @@ test("one that is awake gets nothing, and the reply names the address", async ()
   board([COORD, API]);
   await wake({ session: "API", text: "Go on" }); await wake({ session: "API" });
   assert.deepEqual([wakes(), sent()], [[], []]);
-  assert.match(answers()[0].error, /awake already at t12\. The message was not sent: use hc send t12/);
+  assert.match(answers()[0].error, /awake already at t12\. The message was not sent: use patchbay-tell t12/);
   assert.deepEqual(answers()[1], { ok: true, text: '"API" is awake already at t12.' });
 });
 

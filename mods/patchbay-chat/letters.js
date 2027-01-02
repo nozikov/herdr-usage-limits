@@ -1,4 +1,5 @@
 import { letterKey } from "./letter-key.js";
+import { passedOn } from "./passed-on.js";
 
 const REPORT = /^\[([^\n]+?) \/ ([^\n]+?)\] ([\s\S]+)$/;
 const ANSWER = /^\[Owner's answer to q\d+(?: \/ ([^\n]+?))?\] ([^\n]+)\n([\s\S]+)$/;
@@ -28,7 +29,7 @@ export function keyOfLetter(letter) {
 
 export function lettersIn(text) {
   const words = String(text ?? "").trim();
-  if (!words.startsWith("[")) return NOT_LETTERS;
+  if (!words.startsWith("[") || passedOn(words)) return NOT_LETTERS;
   const letters = words.split(STARTS_ONE).map(letterIn);
   return letters.every(Boolean) ? letters : NOT_LETTERS;
 }

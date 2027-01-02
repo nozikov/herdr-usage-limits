@@ -45,7 +45,7 @@ function cardWordsH(text, w) {
   return wrapLines(said.join("\n"), w) * LINE_H + (lines.length - said.length) * PARAGRAPH_GAP;
 }
 
-const STEP_LINE_H = 22;
+const STEP_LINE_H = 22, TOLD_ROW_H = 28;
 const CARD_SIDES = 70;
 const GUESS_PX = {
   end: () => 10,
@@ -53,6 +53,10 @@ const GUESS_PX = {
   loading: () => 36,
   brief: (chat, x, w) => (chat.opened.has(x.id) ? 32 + wrapLines(x.text, w) * 19 : 20),
   report: (_chat, x, w) => 66 + (x.last ? 1 : 0) + wrapLines(x.open ? x.card.line : foldedLine(x.card), w - CARD_SIDES) * 20 + (x.count > 1 ? 26 : 0),
+  toldmany: () => TOLD_ROW_H,
+  toldone: () => TOLD_ROW_H,
+  toldtext: (_chat, x, w) => 6 + wrapLines(x.text, w) * 19,
+  toldopen: () => TOLD_ROW_H,
   reportopen: (_chat, x, w) => 58 + (x.text || x.card.state === "blocked" ? wrapLines(x.text, w - CARD_SIDES) * 20 : 0),
   codehead: () => 34,
   diagramhead: () => 34,

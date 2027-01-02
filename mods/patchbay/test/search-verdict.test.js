@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { state, reset, H, resetHost } from "./stubs/ui.mjs";
 import { fake, resetFake } from "./history-io-fake.mjs";
 import { until } from "./until.mjs";
+import { diskAtRest } from "./disk-at-rest.mjs";
 
 const FAKE_IO = new URL("./history-io-fake.mjs", import.meta.url).href;
 const FAKED_IO = new Set(["./io/history.js", "./io/history-search.js"]);
@@ -41,9 +42,7 @@ const mkcx = () => ({
   spawn: (f) => f(mkcx()), timer: { every() {}, after(ms, f) { afters.push([ms, f]); } }, notify() {}, stop_propagation() {}, bind_keys() {},
   focus_handle: () => ({ focus() {}, release() {} }),
 });
-async function settle() {
-  for (let i = 0; i < 40; i++) await new Promise((r) => setImmediate(r));
-}
+const settle = () => diskAtRest(40);
 async function pause() {
   const due = afters.filter(([ms]) => ms === HISTORY_TYPING_MS);
   afters = afters.filter(([ms]) => ms !== HISTORY_TYPING_MS);

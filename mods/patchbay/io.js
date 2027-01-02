@@ -23,7 +23,7 @@ export { screenOf, processList, hasChatDraft } from "./io/sleep.js";
 export { styledScreenOf } from "./io/styled-screen.js";
 export { readReportsKept, writeReportsKept } from "./io/reports-kept.js";
 export { codexDefaults, knownClaudeModels, programsOfThisRun, askProgramsAgain } from "./io/agents.js";
-export { writeCoordinatorFiles } from "./io/coordinator.js";
+export { asksByItsList, writeCoordinatorFiles } from "./io/coordinator.js";
 export { copyNotebook, noteMoved, readMoved, readNotebook } from "./io/notebook.js";
 export { askDir, secretBin, hasIssuer, askPending, listAsks, answerAsk, secretCalls } from "./io/secrets.js";
 export { repoRoot, readLog, readRefs, readAuthors, readPaths, commitDetail, fileDiff, cherryPick, localChanges, localFileDiff } from "./io/git-log.js";
@@ -31,5 +31,6 @@ export { asksDir, answersDir, ASK_NAME, ANSWER_KEEP_MS, makeAskFolders, askNames
 export { pictureFromSite, pictureFromFile, dropPicture, pickPicture, withWholePictures } from "./io/world-pictures.js";
 export { readOwnerAsks, writeOwnerAsks } from "./io/owner-asks.js";
 export { keepSpoiledQueue, readStartQueue, writeStartQueue } from "./io/start-queue.js";
+export { readTold, writeTold } from "./io/told.js";
 export { writeReportCard } from "./io/report-cards.js";
 export { installedBrowsers } from "./io/browsers.js";

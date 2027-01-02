@@ -564,7 +564,7 @@ test("an agent that never says its state gives the brief back after ten minutes,
   H.agents.pop();
   for (let i = 0; i < 14; i += 1) await tick(c, 60000);
   assert.deepEqual([v.queue.items, H.shared[FIRST], news().length, H.runs.length], [[], [], 2, 1]);
-  assert.match(news()[1], /"Signs in" at a-new1 .*10 minutes[^]*hc send a-new1[^]*Brief of Signs in/);
+  assert.match(news()[1], /"Signs in" at a-new1 .*10 minutes[^]*patchbay-tell a-new1[^]*Brief of Signs in/);
 });
 
 test("patchbay-state is answered by any window at once, with the rows of the one that holds the queue", async (c) => {

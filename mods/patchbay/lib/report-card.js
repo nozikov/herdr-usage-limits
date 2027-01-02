@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 import { sessionWorktree } from "./jump.js";
 import { squash } from "./arrival.js";
 
@@ -29,10 +30,17 @@ function worktreeOf(project, card) {
   return inFolder && !sessionWorktree(project, card) ? false : card.dir.replace(/\/+$/, "").split("/").pop();
 }
 
+const ASKED_LINE = { lifted: "onNeed.card.liftedAsked", alone: "onNeed.card.liftedAlone" };
+
+function saysOnCard(language, kind, asked) {
+  if (kind === "kept") return { word: t(language, "onNeed.card.kept"), says: t(language, "onNeed.card.keptLine") };
+  return ASKED_LINE[asked] ? { says: t(language, ASKED_LINE[asked]) } : {};
+}
+
 export function cardRecord(config, card, kind, more = {}) {
   const world = (config?.worlds ?? []).find((item) => item.id === card.worldId);
   const project = world?.projects.find((item) => item.id === card.projectId);
   return { kind, session: known({ id: card.id, address: card.address, name: card.name }),
     ...known({ world: world && { id: world.id, name: world.name || world.id }, project: project && (project.name || project.id),
-      task: card.task, branch: card.branch, worktree: worktreeOf(project, card), ...more }) };
+      task: card.task, branch: card.branch, worktree: worktreeOf(project, card), ...more, ...saysOnCard(config?.language, kind, more.asked) }) };
 }

@@ -45,15 +45,23 @@ test("the role starts sessions only for the owner's task", () => {
   assert.ok(role.includes("Start sessions only for a task the owner gave you in this conversation or that the notebook lists as in\n  flight. Asked only what is going on: report and propose, start nothing."));
   assert.ok(role.includes("- Never merge, push, deploy or delete branches."));
   assert.ok(role.includes("never close those unless the owner asks."));
-  assert.ok(role.includes('never to answer its permission question (no `--force`,\n  no `hc keys`).'));
+  assert.ok(role.includes("never answer a session's permission question."));
 });
 
-test("the role leaves blocked sessions alone and lifts a block only when the owner asks", () => {
+test("the role leaves blocked sessions alone and asks the owner to lift a block, never lifts one", () => {
   for (const starts of [{ on: true }, { on: false }]) {
     const role = coordinatorRole("Eastley", { typeInto: false }, starts).replace(/\s+/g, " ");
     assert.ok(role.includes("A session the owner blocked is stopped: do not type into it, continue its work yourself or start it anew"));
-    assert.ok(role.includes("`patchbay-unblock <address>` only when the owner asks you to lift that block"));
+    assert.ok(role.includes("Only the owner lifts a block, with a button."));
     assert.ok(role.includes("`[Patchbay]`"));
+  }
+});
+
+test("the role names no way to type into a terminal past Patchbay, and no exception for a session the owner leads", () => {
+  for (const settings of [{ typeInto: true }, { typeInto: false }]) {
+    const role = coordinatorRole("Eastley", settings).replace(/\s+/g, " ");
+    assert.doesNotMatch(role, /hc send|hc keys|--force|send_key/);
+    assert.ok(role.includes("Nothing is written into it even then: Patchbay refuses."));
   }
 });
 
@@ -172,15 +180,15 @@ test("coordinator role: the limit, starting off and typing off change only their
   const startDisabled = coordinatorRole("Eastley", undefined, { on: false });
   assert.equal(startDisabled, normal.replace(startOn, startOff).replace(limitOn, limitOff));
   assert.equal(startDisabled.includes("patchbay-start --project"), false);
-  const contractOn = 'Change it there first, then tell the sessions that must know\n  (`hc send <address> "<text>"`).';
+  const contractOn = 'Change it there first, then tell the sessions that must know\n  (`patchbay-tell <address> "<text>"`).';
   const contractOff = "Change it there first, then tell the owner which sessions must know.";
-  const typingOn = '- Type into another session (`hc send <address> "<text>"`) only to pass on something it must know, such as a\n  changed contract; never to do its work for it, and never to answer its permission question (no `--force`,\n  no `hc keys`).';
-  const typingOff = "- Never type into another session (no hc send, no hc keys): tell the owner what it must know.";
-  const relayOn = "- When the owner answers a topic's question here, pass the words on to it exactly as written\n  (`hc send <address> \"<the owner's words>\"`), say so in one line, and take the question off: `patchbay-ask --done <id>`.";
-  const relayOff = "- When the owner answers a topic's question here, ask them to answer on its card: you may not type into sessions.";
+  const typingOn = normal.slice(normal.indexOf("- Write to another session only"), normal.indexOf("\n- Do not create tracker issues"));
+  const typingOff = "- Never write to another session (patchbay-tell refuses) and never type into a terminal any other way: tell the owner what the session must know.";
+  const relayOn = "- When the owner answers a topic's question here, pass the words on to it exactly as written\n  (`patchbay-tell <address> \"<the owner's words>\"`), say so in one line, and take the question off: `patchbay-ask --done <id>`.";
+  const relayOff = "- When the owner answers a topic's question here, ask them to answer on its card: you may not write to sessions.";
   const typingDisabled = coordinatorRole("Eastley", { typeInto: false });
   assert.equal(typingDisabled, normal.replace(contractOn, contractOff).replace(relayOn, relayOff).replace(typingOn, typingOff));
-  assert.equal(typingDisabled.includes("hc send <address>"), false);
+  assert.equal(typingDisabled.includes("patchbay-tell <address>"), false);
   assert.equal(coordinatorFiles("Eastley", { typeInto: false }, { on: false })["AGENTS.md"],
     startDisabled.replace(contractOn, contractOff).replace(relayOn, relayOff).replace(typingOn, typingOff));
 });

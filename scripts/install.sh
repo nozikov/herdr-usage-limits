@@ -117,7 +117,7 @@ for src in $repo/mods/*(/) $repo/usage-limits/mods/*(/); do
   print "mod installed: $name"
 done
 
-COMMANDS=(patchbay/patchbay-idea patchbay/patchbay-beside patchbay/patchbay-state patchbay/patchbay-start patchbay/patchbay-wake patchbay/patchbay-report patchbay/patchbay-close patchbay/patchbay-unblock patchbay/patchbay-ask)
+COMMANDS=(patchbay/patchbay-idea patchbay/patchbay-beside patchbay/patchbay-state patchbay/patchbay-start patchbay/patchbay-wake patchbay/patchbay-tell patchbay/patchbay-report patchbay/patchbay-close patchbay/patchbay-unblock patchbay/patchbay-ask)
 
 link_commands() {
   for entry in $COMMANDS; do

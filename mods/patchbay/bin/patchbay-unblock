@@ -5,8 +5,13 @@ const path = process.getBuiltinModule("node:path");
 const crypto = process.getBuiltinModule("node:crypto");
 const { setTimeout: sleep } = process.getBuiltinModule("node:timers/promises");
 
-const USAGE = `usage: patchbay-unblock <session>
-  Lift the owner's block from a session of your world; only its coordinator can, and only when the owner asks.
+const USAGE = `usage: patchbay-unblock <address, name or id> --why "<why now>"
+       patchbay-unblock <address, name or id> --cancel
+  Ask the owner to lift their block from a session of your world. It lifts nothing by itself: the request goes on the owner's list
+  "Waits for you" with the reason of the block and your words, and only the owner's button lifts it. The answer comes to you as a message.
+  Only the coordinator of the session's world can ask.
+  --why <text>  what has changed, in the language the owner writes in; the owner decides by these words
+  --cancel      take your request back
 `;
 const DEFAULT_WAIT_MS = 15000;
 
@@ -35,11 +40,15 @@ async function waitAnswer(file, until) {
   }
 }
 
-const removeQuietly = (file) => fs.unlink(file).catch(() => {});
+const removeQuietly = (file) => fs.unlink(file).then(() => true, () => false);
 
-function printAnswer(prefix, answer, wait) {
+const noAnswerWords = (wait, isTaken) => (isTaken
+  ? `Patchbay took the request but did not answer in ${wait / 1000} s: it may have been done or not. Look first (patchbay-state, hc read <address>), do not just repeat it.`
+  : `Patchbay did not answer in ${wait / 1000} s; is the Herdr app with Patchbay running?`);
+
+function printAnswer(prefix, answer, noAnswer) {
   if (!answer) {
-    process.stderr.write(`${prefix}: Patchbay did not answer in ${wait / 1000} s; is the Herdr app with Patchbay running?\n`);
+    process.stderr.write(`${prefix}: ${noAnswer}\n`);
     process.exitCode = 1;
     return;
   }
@@ -63,8 +72,8 @@ async function askWorld(kind, args, prefix, defaultWait) {
   const name = await writeAsk(asks, kind, args, at, wait);
   const answerFile = path.join(answers, `${name}.json`);
   const answer = await waitAnswer(answerFile, at + wait);
-  await removeQuietly(answer ? answerFile : path.join(asks, `${name}.json`));
-  printAnswer(prefix, answer, wait);
+  const isWithdrawn = await removeQuietly(answer ? answerFile : path.join(asks, `${name}.json`));
+  printAnswer(prefix, answer, noAnswerWords(wait, !isWithdrawn));
 }
 
 async function cliMain(kind, prefix, defaultWait, parseRun) {
@@ -88,9 +97,15 @@ async function cliMain(kind, prefix, defaultWait, parseRun) {
   await askWorld(kind, askArgs, prefix, defaultWait);
 }
 
+const ONE_SESSION = { error: "give the terminal address, id or name of one session" };
+
 function unblockRun(argv) {
-  const [session, ...more] = argv.map((word) => word.trim());
-  return session && !more.length ? { session } : { error: "give the terminal address, id or name of one session" };
+  const at = argv.indexOf("--why"), why = at < 0 ? null : argv[at + 1] ?? "";
+  const words = (at < 0 ? argv : argv.toSpliced(at, 2)).map((word) => word.trim());
+  const isCancel = words.includes("--cancel"), [session, ...more] = words.filter((word) => word !== "--cancel");
+  if (!session || session.startsWith("-") || more.length) return ONE_SESSION;
+  if (isCancel && why !== null) return { error: "--cancel stands without --why" };
+  return { session, why, ...(isCancel ? { cancel: true } : {}) };
 }
 
 async function main() {

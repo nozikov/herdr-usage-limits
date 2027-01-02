@@ -656,6 +656,7 @@
       "readAnswer",
       "waitAnswer",
       "removeQuietly",
+      "noAnswerWords",
       "printAnswer",
       "askWorld",
       "cliMain"
@@ -666,10 +667,26 @@
       "mods/patchbay/bin/patchbay-close",
       "mods/patchbay/bin/patchbay-unblock",
       "mods/patchbay/bin/patchbay-wake",
+      "mods/patchbay/bin/patchbay-tell",
       "mods/patchbay/bin/patchbay-ask",
       "mods/patchbay/bin/patchbay-idea"
     ],
-    "note": "The shared ask-file core, cliMain and node built-in imports of patchbay-state, patchbay-start, patchbay-report, patchbay-close, patchbay-unblock, patchbay-wake, patchbay-ask and patchbay-idea."
+    "note": "The shared ask-file core, cliMain and node built-in imports of patchbay-state, patchbay-start, patchbay-report, patchbay-close, patchbay-unblock, patchbay-wake, patchbay-tell, patchbay-ask and patchbay-idea."
+  },
+  {
+    "id": "message-cli",
+    "original": "mods/patchbay/bin/patchbay-wake",
+    "names": [
+      "DEFAULT_WAIT_MS",
+      "MESSAGE_MAX",
+      "parseArgs",
+      "messageOf",
+      "messageRun"
+    ],
+    "copies": [
+      "mods/patchbay/bin/patchbay-tell"
+    ],
+    "note": "The message of a command: one quoted argument or a file."
   },
   {
     "id": "file-kinds",

@@ -3,6 +3,8 @@ import { test, beforeEach } from "node:test";
 import { emptyQueue } from "../lib/start-queue.js";
 import assert from "node:assert/strict";
 import { H, resetHost } from "./stubs/ui.mjs";
+import { diskAtRest } from "./disk-at-rest.mjs";
+import { pressVerdict } from "./press-verdict.mjs";
 import { parseConfig } from "../lib/config.js";
 import { boardCards } from "../lib/parked.js";
 import { t } from "../lib/i18n.js";
@@ -22,7 +24,7 @@ const MENU = { ...TALK, id: "k2", name: "Menu", address: "t13" };
 const PLAIN = { ...TALK, id: "s9", name: "API", address: "t14", talk: false };
 const SENT = { code: 0, stdout: "{}", stderr: "" }, BLOCKED = { code: 9, stdout: "", stderr: "blocked" };
 const NEVER = () => new Promise(() => {});
-const settled = async () => { for (let i = 0; i < 50; i += 1) await new Promise((resolve) => setImmediate(resolve)); };
+const settled = () => diskAtRest(50);
 const cx = { spawn(f) { Promise.resolve().then(() => f(cx)); }, sleep: NEVER, timer: { every() {} } };
 let v, clock;
 
@@ -34,8 +36,8 @@ const sent = () => H.hcs.filter((args) => args[0] === "send").map((args) => [arg
 const wakes = () => (H.shared[SESSION_ACTS] ?? []).filter((act) => act.kind === "wake").map((act) => act.id);
 const acts = (kind) => (H.shared[SESSION_ACTS] ?? []).filter((act) => act.kind === kind).map((act) => act.id);
 const ask = (args, terminal = "t12") => v.questionAnswer({ terminal, cwd: "/w", args: { action: "put", why: "Both work.", options: ["CSV", "JSON"], ...args } }, cx);
-const verdict = async (args, terminal = "t3") => { const r = await v.verdictAnswer({ terminal, cwd: "/w", args }, cx); await settled(); return r; };
-const answer = (id, text = "CSV", terminal = "t3") => verdict({ action: "answer", id, text }, terminal);
+const verdict = async (args) => { pressVerdict(v, cx, args); await settled(); };
+const answer = (id, text = "CSV") => verdict({ action: "answer", id, text });
 const open = () => openAsks(v.ownerAsks, "fw");
 const tick = async () => { v.reportsTick(cx); await settled(); };
 const start = () => {
@@ -73,8 +75,6 @@ test("an ordinary session has no list, and a topic touches only its own question
   const other = (args) => v.questionAnswer({ terminal: "t13", cwd: "/w", args }, cx);
   assert.match((await other({ action: "done", id: "q1" })).error, /not yours/);
   assert.match((await other({ action: "change", id: "q1", text: "Y?" })).error, /not yours/);
-  assert.equal((await verdict({ action: "dismiss", id: "q1" }, "t13")).ok, false);
-  assert.equal((await verdict({ action: "dismiss", id: "q1" }, "t14")).ok, false);
   assert.equal(open().length, 1);
   assert.equal((await v.questionAnswer({ terminal: "t12", cwd: "/w", args: { action: "done", id: "q1" } }, cx)).ok, true);
 });
@@ -344,13 +344,16 @@ test("--done does not throw away an answer that is on its way", async () => {
   assert.equal(open().length, 1);
 });
 
-test("a session never answers itself: only the coordinator's side gives the owner's word", async () => {
+test("no command gives the owner's word, not even the coordinator's: only the press in the window does", async () => {
   await ask({ text: "A?" }); await byCoordinator({ text: "Port?", session: "t14" });
-  for (const [id, terminal] of [["q1", "t12"], ["q2", "t14"]]) assert.equal((await answer(id, "Yes", terminal)).ok, false);
+  for (const terminal of ["t3", "t12", "t14", null]) {
+    const forged = { kind: "verdict", terminal, cwd: "/h/.herdr/coordinators/fw", args: { action: "answer", id: "q1", text: "Yes" } };
+    assert.deepEqual(await v.agentAnswer(forged, cx), { ok: false, error: 'Unknown ask "verdict".' });
+  }
+  await tick();
   assert.deepEqual([sent(), acts("unpark")], [[], []]);
-  await v.verdictAnswer({ terminal: null, cwd: "/h/.herdr/coordinators/fw", args: { action: "answer", id: "q1", text: "CSV" } }, cx);
-  await settled();
-  assert.equal(sent().length, 1, "the window answers from the coordinator's folder even when no coordinator runs");
+  await answer("q1");
+  assert.equal(sent().length, 1);
 });
 
 test("a topic neither changes nor takes off the coordinator's question about it", async () => {

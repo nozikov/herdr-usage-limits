@@ -7,7 +7,7 @@ import { coordinatorsOf, coordinatorFiles, coordinatorFolder, NOTES_START } from
 import { NOTES_INDEX } from "../lib/notebook.js";
 import { coordinatorLaunch } from "../lib/coordinator-launch.js";
 import { UNCLAIMED_PENDING_MS, installedProgram, ownNewTab } from "../lib/new-session.js";
-import { permitsFor, PERMITS_FILE } from "../lib/coordinator-permits.js";
+import { permitsFor } from "../lib/coordinator-permits.js";
 import { noteMoved, writeCoordinatorFiles } from "../io.js";
 import { memoryIsOff } from "./coordinator-memory.js";
 import { openTab, pushPending } from "./new-create.js";
@@ -96,10 +96,10 @@ export function toReplace(view, worldId) {
     ?? mine.sort((a, b) => bornAt(view, a.id) - bornAt(view, b.id))[0];
 }
 
-async function wroteFiles(lang, folder, texts, permits) {
-  const files = await writeCoordinatorFiles(folder, texts, { path: NOTES_INDEX, text: NOTES_START }, permits ? "" : PERMITS_FILE);
+async function wroteFiles(lang, folder, texts) {
+  const files = await writeCoordinatorFiles(folder, texts, { path: NOTES_INDEX, text: NOTES_START });
   if (!files.ok) notify({ title: t(lang, "coordinator.failed", { error: files.error }), level: "error" });
-  else if (files.kept) notify({ title: t(lang, "coordinator.settingsKept"), level: "info" });
+  else if (files.kept) notify({ title: t(lang, "coordinator.settingsKept", { files: files.kept.join(", ") }), level: "info" });
   return files;
 }
 
@@ -168,7 +168,7 @@ export const coordinatorMethods = {
     const worldName = world.name || world.id;
     const folder = coordinatorFolder(home(), world.id);
     const permits = permitsFor(config.access, world, folder, home());
-    const files = await wroteFiles(lang, folder, coordinatorFiles(worldName, co, config.sessionStarts, permits), permits);
+    const files = await wroteFiles(lang, folder, coordinatorFiles(worldName, co, config.sessionStarts, permits));
     if (!files.ok) return false;
     if (files.began) noteMoved(world.id, Date.now());
     const launch = coordinatorLaunch({ config, world, program, spaceList: spaces(),

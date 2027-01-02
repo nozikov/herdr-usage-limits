@@ -26,7 +26,7 @@ test("a closed session, one without a block, another task, project or world hold
 });
 
 test("the refusal names the session and the reason", () => {
-  assert.equal(blockedTaskError(card()), 'The owner blocked the session "512 Shelf tour" (t5) on this task: Думаем. Nothing was started. Only when the owner asks you to: patchbay-unblock t5, then go on in that session.');
+  assert.equal(blockedTaskError(card()), 'The owner blocked the session "512 Shelf tour" (t5) on this task: Думаем. Nothing was started. To ask the owner to lift the block: patchbay-unblock t5 --why "<why now>"; then go on in that session.');
   assert.match(blockedTaskError(card({ address: null, parked: { at: 1, reason: "" } })), /"512 Shelf tour" on this task: no reason given\. .*patchbay-unblock "512 Shelf tour"/);
 });
 
